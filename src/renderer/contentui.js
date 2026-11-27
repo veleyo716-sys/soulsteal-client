@@ -229,7 +229,7 @@
         if (p.base === 'modpack') {
           const files = (await soul.contentList('mod', id)).filter(x => !f || x.title.toLowerCase().includes(f));
           $('#pp-count').textContent = files.length;
-          list.innerHTML = files.length ? `<div class="file-list">${files.map(fileRow).join('')}</div>` : emptyNote('Noch keine Mods im Ordner.');
+          list.innerHTML = files.length ? `<div class="file-list">${files.map(x => fileRow(x)).join('')}</div>` : emptyNote('Noch keine Mods im Ordner.');
           wireFiles(list, 'mod', render, true);
         } else {
           const user = Object.entries(await soul.browseInstalled(id)).filter(([, u]) => !f || u.title.toLowerCase().includes(f));
@@ -305,10 +305,35 @@
   }
 
   const emptyNote = t => `<div class="empty-note">${esc(t)}</div>`;
+  // "appleskin-fabric-mc26.2-3.0.10" -> { name: "AppleSkin", version: "3.0.10" }
+  const KNOWN = { appleskin: 'AppleSkin', modmenu: 'Mod Menu', entityculling: 'Entity Culling', notenoughanimations: 'Not Enough Animations',
+    xaerominimap: "Xaero's Minimap", xaeroworldmap: "Xaero's World Map", voicechat: 'Simple Voice Chat', mousetweaks: 'Mouse Tweaks',
+    shieldstatus: 'Shield Status', shieldfixes: 'Shield Fixes', walksylib: 'WalksyLib', keepsneak: 'KeepSneak', modernmaptooltip: 'Modern Map Tooltip',
+    ukulib: 'ukulib', yetanotherconfiglibv3: 'YACL', yetanotherconfiglib: 'YACL', marlowscrystaloptimizer: "Marlow's Crystal Optimizer", ukusarmorhud: "uku's Armor HUD", placeholderapi: 'Placeholder API', iris: 'Iris Shaders', sodium: 'Sodium', bobby: 'Bobby', essential: 'Essential', carpet: 'Carpet' };
+  function pretty(title) {
+    const t = title.replace(/\.(jar|zip)$/i, '');
+    const parts = t.split(/[-_+ ]/);
+    const words = [];
+    let i = 0;
+    for (; i < parts.length; i++) {
+      const p = parts[i];
+      if (/^(mc)?v?\d/i.test(p)) break;
+      if (/^(fabric|quilt|forge|neoforge|mc)$/i.test(p) && words.length) continue;
+      words.push(p);
+    }
+    const vers = (t.match(/\d+(?:\.\d+){1,3}/g) || []).filter(v => !/^(26\.\d+|1\.2\d(\.\d+)?)$/.test(v));
+    const version = vers[0] || '';
+    const key = words.join('').toLowerCase().replace('fabric', '');
+    let name = KNOWN[key] || words.map(w => /^(api|hud|ui|hd|pvp|fps|yacl)$/i.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)).join(' ');
+    if (!name) name = t;
+    return { name, version: version !== name ? version : '' };
+  }
   function fileRow(x, toggle = true) {
+    const p = pretty(x.title);
     return `<div class="frow ${x.disabled ? 'off' : ''}" data-n="${esc(x.name)}">
-      <div class="mod-icon">${x.folder ? '📁' : esc((x.title[0] || '?').toUpperCase())}</div>
-      <div class="mod-info"><b>${esc(x.title)}</b><span>${x.folder ? 'Ordner' : fmtSize(x.size)}</span></div>
+      <div class="mod-icon">${x.folder ? '📁' : esc((p.name[0] || '?').toUpperCase())}</div>
+      <div class="mod-info"><b title="${esc(x.title)}">${esc(p.name)}</b>${p.version ? `<span class="vtag">v${esc(p.version)}</span>` : ''}</div>
+      <span class="fsize">${x.folder ? 'Ordner' : fmtSize(x.size)}</span>
       ${toggle ? `<input type="checkbox" class="toggle ftoggle" ${x.disabled ? '' : 'checked'} />` : ''}
       <button class="btn-x" title="Löschen">✕</button>
     </div>`;

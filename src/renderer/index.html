@@ -178,36 +178,35 @@
     <!-- PROFILSEITE -->
     <section class="view" id="view-profile">
       <div class="pp-crumb"><button id="pp-back">← Zurück</button><span>/</span><b id="pp-crumb"></b></div>
-      <div class="pp-head">
-        <div class="pp-icon" id="pp-icon"></div>
+      <div class="pp-hero">
+        <div class="pp-aura"></div>
+        <div class="pp-ring"><div class="pp-icon" id="pp-icon"></div></div>
         <div class="pp-meta">
           <h1 id="pp-name"></h1>
           <div class="pp-chips" id="pp-chips"></div>
+          <div class="pp-stats">
+            <div class="pp-stat"><span>Zuletzt gespielt</span><b id="pp-last">–</b></div>
+            <div class="pp-stat"><span>Spielzeit</span><b id="pp-time">–</b></div>
+            <div class="pp-stat"><span>Speicher</span><b id="pp-disk">–</b></div>
+          </div>
         </div>
         <div class="pp-actions">
-          <button class="pp-play" id="pp-play">▶ SPIELEN</button>
-          <button class="btn-ghost pp-sq" id="pp-folder" title="Ordner öffnen">📁</button>
-          <button class="btn-ghost pp-sq btn-danger hidden" id="pp-delete" title="Profil löschen">🗑</button>
+          <button class="pp-orb" id="pp-play" title="Spielen"><i>▶</i><small>SPIELEN</small></button>
+          <div class="pp-mini">
+            <button class="pp-sq" id="pp-folder" title="Ordner öffnen">📁</button>
+            <button class="pp-sq btn-danger hidden" id="pp-delete" title="Profil löschen">🗑</button>
+          </div>
         </div>
       </div>
-      <div class="pp-stats">
-        <div class="pp-stat"><span>Zuletzt gespielt</span><b id="pp-last">–</b></div>
-        <div class="pp-stat"><span>Spielzeit</span><b id="pp-time">–</b></div>
-        <div class="pp-stat"><span>Speicher</span><b id="pp-disk">–</b></div>
-      </div>
-      <div class="pp-body">
-        <div class="pp-main" id="pp-main"></div>
-        <aside class="pp-side">
-          <small>INHALT</small>
-          <button class="pp-nav active" data-sec="mod"><i>🧩</i>Mods<b id="pp-count"></b></button>
-          <button class="pp-nav" data-sec="resourcepack"><i>🎨</i>Texturepacks</button>
-          <button class="pp-nav" data-sec="shader"><i>✨</i>Shader</button>
-          <small>WELT</small>
-          <button class="pp-nav" data-sec="worlds"><i>🌍</i>Welten</button>
-          <button class="pp-nav" data-sec="screens"><i>📷</i>Screenshots</button>
-          <button class="pp-nav" data-sec="logs"><i>📜</i>Logs</button>
-        </aside>
-      </div>
+      <nav class="pp-tabs">
+        <button class="pp-nav active" data-sec="mod">Mods <b id="pp-count"></b></button>
+        <button class="pp-nav" data-sec="resourcepack">Texturepacks</button>
+        <button class="pp-nav" data-sec="shader">Shader</button>
+        <button class="pp-nav" data-sec="worlds">Welten</button>
+        <button class="pp-nav" data-sec="screens">Screenshots</button>
+        <button class="pp-nav" data-sec="logs">Logs</button>
+      </nav>
+      <div class="pp-main" id="pp-main"></div>
     </section>
 
     <!-- NEWS -->
