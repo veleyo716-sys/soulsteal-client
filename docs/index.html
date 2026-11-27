@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoulSteal Client</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a gaming launcher's home, dark and glowing, confident but clear
+   IDEA a soul lantern lighting the night: every section is lit from the cyan flame
+   PICTURE the real launcher window floating in lantern light, then the Customizer's J-menu
+   COLOUR night #07040b ground, soul cyan #40e0ff lead, crimson #ff1f4b and violet #b026ff as the brand gradient
+   TYPE Unbounded 800 for names and titles, Outfit for text
+   LAYOUT top: name + buttons across, window full-width under it; phone: name, window, buttons */
+:root{color-scheme:dark;--bg:#07040b;--bg2:#0e0716;--panel:#140b1f;--ink:#f3ecff;--mut:#b3a3cc;--line:rgba(190,120,255,.18);--cy:#40e0ff;--rd:#ff1f4b;--vi:#b026ff;--grad:linear-gradient(110deg,#ff1f4b,#b026ff 55%,#40e0ff)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:Unbounded,Outfit,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.4vw,48px)}
+h3{font-size:19px;letter-spacing:0}
+p{margin:0}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mut);font-size:18px;max-width:62ch;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:14px;font-weight:700;text-decoration:none;font-size:17px;transition:transform .15s,box-shadow .2s;white-space:nowrap}
+.btn:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+.btn.main{background:var(--grad);box-shadow:0 0 30px rgba(176,38,255,.45);color:#fff}
+.btn.main:hover{transform:translateY(-2px);box-shadow:0 0 44px rgba(176,38,255,.7)}
+.btn.ghost{border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.btn.ghost:hover{border-color:var(--cy)}
+.btn svg{width:20px;height:20px}
+
+/* Navigation */
+nav{position:sticky;top:0;z-index:20;background:rgba(7,4,11,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:Unbounded,sans-serif;font-weight:800;font-size:17px;text-decoration:none;letter-spacing:.06em}
+.logo img{width:34px;height:34px;image-rendering:pixelated;filter:drop-shadow(0 0 8px var(--cy))}
+.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.links a{padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--mut);font-weight:500}
+.links a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+nav .btn{min-height:42px;padding:0 18px;font-size:15px}
+
+/* Hero */
+.hero{position:relative;padding-top:clamp(40px,6vw,80px);background:radial-gradient(60% 50% at 50% 62%,rgba(64,224,255,.16),transparent 70%),radial-gradient(40% 40% at 12% 0%,rgba(255,31,75,.18),transparent 70%),radial-gradient(40% 40% at 95% 10%,rgba(176,38,255,.2),transparent 70%),var(--bg)}
+.hero-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(18px,3vw,36px);align-items:center}
+.lantern{width:clamp(84px,10vw,132px);image-rendering:pixelated;filter:drop-shadow(0 0 22px var(--cy)) drop-shadow(0 0 60px rgba(64,224,255,.5));animation:float 5s ease-in-out infinite}
+.hero h1{font-size:clamp(42px,7.2vw,92px);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(176,38,255,.35))}
+.hero h1 span{display:block;font-size:.42em;letter-spacing:.3em;color:var(--ink);-webkit-text-fill-color:var(--ink);margin-top:10px;font-weight:600}
+.hero .lead{margin-top:16px}
+.cta{display:flex;flex-direction:column;gap:10px}
+.cta small{color:var(--mut);font-size:13px;text-align:center}
+.window{margin-top:clamp(32px,5vw,56px);border-radius:18px;overflow:hidden;border:1px solid rgba(64,224,255,.35);box-shadow:0 40px 120px rgba(0,0,0,.7),0 0 80px rgba(64,224,255,.18),0 0 0 6px rgba(255,255,255,.02)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:28px}
+.facts div{padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.facts b{display:block;font-family:Unbounded,sans-serif;font-size:clamp(22px,2.6vw,30px);color:var(--cy)}
+.facts span{color:var(--mut);font-size:14px}
+
+/* Features */
+.feat{background:var(--bg2);border-block:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:36px}
+.card{padding:22px;border-radius:18px;background:var(--panel);border:1px solid var(--line);transition:border-color .2s,transform .2s}
+.card:hover{border-color:rgba(64,224,255,.5);transform:translateY(-3px)}
+.card svg{width:40px;height:40px;margin-bottom:14px}
+.card p{color:var(--mut);font-size:15.5px;margin-top:8px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;background:rgba(64,224,255,.14);color:var(--cy);margin-left:6px;vertical-align:middle}
+
+/* Galerie */
+.gal-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.arrows{display:flex;gap:8px}
+.arrows button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer}
+.arrows button:hover{border-color:var(--cy)}
+.arrows button:focus-visible{outline:3px solid var(--cy)}
+.scroller{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:28px;padding-bottom:12px;scrollbar-width:thin}
+.scroller figure{flex:0 0 min(860px,88%);margin:0;scroll-snap-align:start}
+.scroller img{border-radius:14px;border:1px solid var(--line)}
+.scroller figcaption{margin-top:10px;color:var(--mut);font-size:15px}
+.scroller figcaption b{color:var(--ink)}
+
+/* Customizer */
+.cust{background:radial-gradient(50% 60% at 80% 40%,rgba(64,224,255,.14),transparent 70%),linear-gradient(180deg,var(--bg),#0a0612)}
+.cust-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.soon{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,214,102,.5);color:#ffd666;font-weight:700;font-size:14px;margin-bottom:18px}
+.soon i{width:8px;height:8px;border-radius:50%;background:#ffd666;box-shadow:0 0 10px #ffd666;animation:pulse 1.6s infinite}
+.plist{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:10px}
+.plist li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.plist li::before{content:"";width:12px;height:12px;margin-top:7px;border-radius:3px;background:var(--cy);box-shadow:0 0 10px var(--cy);transform:rotate(45deg)}
+.plist b{display:block}
+.plist span{color:var(--mut);font-size:15px}
+/* J-Menü */
+.jmenu{position:relative;padding:20px;border-radius:20px;background:linear-gradient(160deg,#1b2a2e,#0b0f12);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 90px rgba(0,0,0,.6);overflow:hidden}
+.jmenu::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 2px,transparent 2px 4px);pointer-events:none}
+.jtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;color:#fff;font-family:Unbounded,sans-serif;font-size:14px;letter-spacing:.08em;text-shadow:0 0 10px rgba(255,255,255,.8)}
+.jtop kbd{font:700 13px Outfit,sans-serif;padding:3px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.4)}
+.jtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.jtabs button{padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.45);color:#e8faff;font:600 14px Outfit,sans-serif;cursor:pointer;text-shadow:0 0 8px rgba(255,255,255,.6)}
+.jtabs button[aria-selected=true]{border-color:#fff;box-shadow:0 0 14px rgba(255,255,255,.4),inset 0 0 14px rgba(64,224,255,.25)}
+.jtabs button:focus-visible{outline:2px solid var(--cy)}
+.jgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.jbox{aspect-ratio:1;border-radius:12px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;align-content:center;gap:8px;text-align:center;padding:8px;color:#fff;font-size:13px;font-weight:600;text-shadow:0 0 8px rgba(255,255,255,.7)}
+.jbox svg{width:44%;height:auto;filter:drop-shadow(0 0 8px currentColor)}
+.jbox.on{border-color:var(--cy);box-shadow:0 0 18px rgba(64,224,255,.45)}
+.jnote{margin-top:12px;color:rgba(255,255,255,.55);font-size:13px}
+
+/* Download */
+.dl{background:var(--bg2);border-top:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:34px;counter-reset:s}
+.step{position:relative;padding:22px 22px 22px 70px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:20px;top:20px;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font:800 16px Unbounded,sans-serif;background:var(--grad)}
+.step p{color:var(--mut);font-size:15.5px;margin-top:6px}
+.req{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.req span{padding:8px 14px;border-radius:10px;border:1px solid var(--line);font-size:15px;color:var(--mut)}
+.req b{color:var(--ink)}
+
+/* FAQ */
+.faq{display:grid;gap:10px;margin-top:30px;max-width:900px}
+details{border-radius:14px;background:var(--panel);border:1px solid var(--line);padding:0 20px}
+summary{cursor:pointer;padding:18px 0;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--cy);font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+summary:focus-visible{outline:2px solid var(--cy);outline-offset:4px}
+details p{color:var(--mut);padding-bottom:18px}
+
+/* Abschluss */
+.final{text-align:center;background:radial-gradient(50% 70% at 50% 100%,rgba(64,224,255,.2),transparent 70%),var(--bg)}
+.final img{width:96px;margin:0 auto 22px;image-rendering:pixelated;filter:drop-shadow(0 0 24px var(--cy))}
+.final .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--mut);font-size:14px}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+footer a{color:var(--cy)}
+
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+@media(max-width:860px){.hero-top{grid-template-columns:auto minmax(0,1fr)}.cta{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.cust-grid{grid-template-columns:minmax(0,1fr)}.links{display:none}}
+@media(max-width:600px){.hero-top{grid-template-columns:minmax(0,1fr)}.lantern{width:72px}.cta .btn{flex:1 1 100%;justify-content:center}.jgrid{grid-template-columns:repeat(2,minmax(0,1fr))}nav .btn{display:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top"><img src="lantern.png" alt="">SOULSTEAL</a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#bilder">Bilder</a>
+      <a href="#customizer">Customizer</a>
+      <a href="#download">Download</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="btn main" href="#download">Download</a>
+  </div>
+</nav>
+
+<header class="hero band" id="top">
+  <div class="wrap">
+    <div class="hero-top">
+      <img class="lantern" src="lantern.png" alt="SoulSteal-Laterne">
+      <div>
+        <h1>SoulSteal<span>CLIENT</span></h1>
+        <p class="lead">Der Minecraft-Launcher mit über 25 Mods ab Werk, eigenen Profilen, Modpacks, Shadern, Skins und Capes. Anmelden mit deinem Microsoft-Konto, Profil wählen, spielen.</p>
+      </div>
+      <div class="cta">
+        <a class="btn main" href="https://github.com/veleyo716-sys/soulsteal-client/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 10l6 6 6-6M4 20h16"/></svg>
+          Für Windows laden
+        </a>
+        <a class="btn ghost" href="https://discord.gg/Yb98efsHp">Discord beitreten</a>
+        <small>Kostenlos · Windows 10/11</small>
+      </div>
+    </div>
+    <img class="window" src="play.jpg" alt="Startseite des SoulSteal Client mit Profilauswahl und Spielen-Knopf" width="1920" height="1140">
+    <div class="facts">
+      <div><b>25+</b><span>Mods vorinstalliert</span></div>
+      <div><b>26.2 · 26.3</b><span>Fabric-Profile fertig</span></div>
+      <div><b>1 Klick</b><span>Modpacks installieren</span></div>
+      <div><b>Auto</b><span>Updates für alle Spieler</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band feat" id="features">
+  <div class="wrap">
+    <h2>Alles drin, was du brauchst</h2>
+    <p class="lead">SoulSteal erledigt Java, Fabric, Mods und Updates von selbst. Du kümmerst dich nur ums Spielen.</p>
+    <div class="grid" id="feat-grid"></div>
+  </div>
+</section>
+
+<section class="band" id="bilder">
+  <div class="wrap">
+    <div class="gal-head">
+      <div>
+        <h2>So sieht er aus</h2>
+        <p class="lead">Dunkles Design, Seelen-Partikel, Neon-Verlauf.</p>
+      </div>
+      <div class="arrows">
+        <button id="prev" aria-label="Vorheriges Bild">←</button>
+        <button id="next" aria-label="Nächstes Bild">→</button>
+      </div>
+    </div>
+    <div class="scroller" id="gal">
+      <figure><img src="play.jpg" alt="Startseite" loading="lazy"><figcaption><b>Startseite</b> · Profil wählen und los</figcaption></figure>
+      <figure><img src="profile.jpg" alt="Profilseite" loading="lazy"><figcaption><b>Profilseite</b> · Mods, Texturepacks, Shader, Welten, Screenshots und Logs</figcaption></figure>
+      <figure><img src="browse.jpg" alt="Browse" loading="lazy"><figcaption><b>Browse</b> · Modpacks, Mods, Texturepacks und Shader von Modrinth</figcaption></figure>
+      <figure><img src="skins.jpg" alt="Skins" loading="lazy"><figcaption><b>Skins</b> · Sammlung mit Vorschau, mit einem Klick anwenden</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band cust" id="customizer">
+  <div class="wrap cust-grid">
+    <div>
+      <div class="soon"><i></i>Bald verfügbar</div>
+      <h2>Veleyos Customizer</h2>
+      <p class="lead">Die eigene Mod von SoulSteal. Drück im Spiel <b>J</b> und öffne ein Menü voller Effekte – schwarze, durchsichtige Kästen, neon-weiße Schrift. Kommt für Minecraft 26.2 und 26.3 und ist im SoulSteal Client direkt eingebaut.</p>
+      <ul class="plist">
+        <li><div><b>Kill Effects</b><span>Effekte und epische Schwert- und Kill-Sounds, wenn du einen Gegner besiegst.</span></div></li>
+        <li><div><b>Cosmetics</b><span>Hüte, Trails und Auras – dazu Glow-Cosmetics wie Spark-Krone, Glow-Umriss und Licht-Trail.</span></div></li>
+        <li><div><b>Emotes</b><span>Zeig mit Bewegungen, was du sagen willst.</span></div></li>
+        <li><div><b>Neon HUD &amp; Spotify-Anzeige</b><span>Dein aktueller Spotify-Song oben im Bild, Größe einstellbar. Bei offenem Chat springst du per Klick zum nächsten Song.</span></div></li>
+        <li><div><b>Themes &amp; Animationen</b><span>Verschiedene Looks fürs J-Menü, mit weichen Animationen und Menü-Sounds.</span></div></li>
+      </ul>
+    </div>
+    <div class="jmenu" aria-label="Vorschau des J-Menüs">
+      <div class="jtop">VELEYOS CUSTOMIZER <kbd>J</kbd></div>
+      <div class="jtabs" role="tablist" id="jtabs"></div>
+      <div class="jgrid" id="jgrid"></div>
+      <p class="jnote">Vorschau – das fertige Menü kann anders aussehen.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band dl" id="download">
+  <div class="wrap">
+    <h2>In vier Schritten im Spiel</h2>
+    <p class="lead">Lade den Installer von GitHub. Danach updatet sich der Client von allein.</p>
+    <div class="steps">
+      <div class="step"><h3>Laden</h3><p>Lade „SoulSteal Client Setup“ von der <a href="https://github.com/veleyo716-sys/soulsteal-client/releases/latest">Download-Seite</a> herunter.</p></div>
+      <div class="step"><h3>Installieren</h3><p>Setup öffnen. Zeigt Windows eine blaue Warnung, klick auf „Weitere Informationen“ und „Trotzdem ausführen“.</p></div>
+      <div class="step"><h3>Anmelden</h3><p>„Mit Microsoft anmelden“ – mit dem Konto, auf dem du Minecraft Java Edition hast.</p></div>
+      <div class="step"><h3>Spielen</h3><p>Profil wählen, Spielen drücken. Java, Fabric und Mods lädt der Client beim ersten Start selbst.</p></div>
+    </div>
+    <div class="req">
+      <span><b>Windows</b> 10 oder 11</span>
+      <span><b>Minecraft Java Edition</b> gekauft</span>
+      <span><b>4 GB</b> RAM für das Spiel</span>
+      <span><b>Internet</b> beim ersten Start</span>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap">
+    <h2>Fragen &amp; Antworten</h2>
+    <div class="faq">
+      <details><summary>Kostet SoulSteal etwas?</summary><p>Nein. Der Client ist kostenlos. Du brauchst nur ein Microsoft-Konto, auf dem Minecraft Java Edition gekauft ist.</p></details>
+      <details><summary>Ist die Anmeldung sicher?</summary><p>Du meldest dich im offiziellen Microsoft-Fenster an. Dein Passwort sieht SoulSteal nie. Der Zugang wird verschlüsselt auf deinem PC gespeichert, sonst nirgends.</p></details>
+      <details><summary>Woher kommen die Mods?</summary><p>Von Modrinth, direkt von den Seiten der Mod-Ersteller. Die Mods werden beim Start geprüft und aktuell gehalten. CurseForge ist in Arbeit.</p></details>
+      <details><summary>Kann ich meine eigenen Mods benutzen?</summary><p>Ja. Leg .jar-Dateien in den Mod-Ordner deines Profils oder such sie im Client unter Browse. Eigene Mods bleiben bei Updates erhalten.</p></details>
+      <details><summary>Welche Modpacks gehen?</summary><p>Alle Fabric-Modpacks von Modrinth. Beim Installieren entsteht automatisch ein eigenes Profil mit Bild.</p></details>
+      <details><summary>Wann kommt der Veleyos Customizer?</summary><p>Er ist in Arbeit. Sobald er fertig ist, erscheint er im Client unter „SoulSteal Exklusiv“ und lädt sich automatisch. Neuigkeiten gibt es zuerst im Discord.</p></details>
+      <details><summary>Gibt es SoulSteal auch für Mac oder Linux?</summary><p>Im Moment nur für Windows.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band final">
+  <div class="wrap">
+    <img src="lantern.png" alt="">
+    <h2>Bereit, Seelen zu klauen?</h2>
+    <p class="lead" style="margin-inline:auto">Hol dir den SoulSteal Client und sei dabei, wenn der Veleyos Customizer erscheint.</p>
+    <div class="row">
+      <a class="btn main" href="https://github.com/veleyo716-sys/soulsteal-client/releases/latest">Jetzt herunterladen</a>
+      <a class="btn ghost" href="https://discord.gg/Yb98efsHp">Discord beitreten</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 SoulSteal Client · Owner: Ve4leyo_ · <a href="https://discord.gg/Yb98efsHp">Discord</a> · <a href="https://github.com/veleyo716-sys/soulsteal-client">GitHub</a></span>
+    <span>Kein offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden.</span>
+  </div>
+</footer>
+
+<script>
+{
+  const icon = d => `<svg viewBox="0 0 40 40" fill="none" stroke="#40e0ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const features = [
+    ['Microsoft-Login', 'Einmal im offiziellen Microsoft-Fenster anmelden, danach bleibst du eingeloggt.', '<rect x="7" y="17" width="26" height="17" rx="4"/><path d="M13 17v-5a7 7 0 0 1 14 0v5"/><circle cx="20" cy="25.5" r="2.5"/>'],
+    ['25+ Mods ab Werk', 'Sodium, Iris, Lithium, Zoomify, 3D Skin Layers, Freelook, AppleSkin und mehr – jede einzeln abschaltbar.', '<path d="M8 8h10v10H8zM22 8h10v10H22zM8 22h10v10H8z"/><path d="M27 22v10M22 27h10"/>'],
+    ['Eigene Profile', 'Profile für 26.2, 26.3 oder jede andere Version, jedes mit eigenen Mods, Welten und Einstellungen.', '<rect x="6" y="9" width="28" height="22" rx="4"/><circle cx="15" cy="18" r="3.5"/><path d="M10 26c1.5-3 3-4 5-4s3.5 1 5 4M23 16h6M23 21h5"/>'],
+    ['Browse', 'Modpacks, Mods, Texturepacks und Shader von Modrinth suchen und mit einem Klick installieren.', '<circle cx="17" cy="17" r="9"/><path d="M24 24l8 8"/>'],
+    ['Skins & Capes', 'Skin-Sammlung mit Vorschau. Anwenden setzt deinen echten Minecraft-Skin. Offizielle Capes an- und ablegen.', '<path d="M14 6h12l-1.5 7L29 34H11l4.5-21z"/><path d="M16 6c0 3 1.8 4.5 4 4.5S24 9 24 6"/>'],
+    ['Profilseite', 'Spielzeit, zuletzt gespielt, Speicher, Welten, Screenshots und Logs auf einen Blick.', '<path d="M7 31V19M15 31V11M23 31v-8M31 31V7"/>'],
+    ['Auto-Updates', 'Neue Versionen und neue Mods kommen automatisch zu allen Spielern.', '<path d="M31 20a11 11 0 1 1-3.2-7.8M31 8v6h-6"/>'],
+    ['Deutsch & English', 'Sprache in den Einstellungen umschalten. Java und Fabric richtet der Client selbst ein.', '<circle cx="20" cy="20" r="13"/><path d="M7 20h26M20 7c4 4 5 9 5 13s-1 9-5 13c-4-4-5-9-5-13s1-9 5-13z"/>']
+  ];
+  document.getElementById('feat-grid').innerHTML = features.map(([t, d, p]) =>
+    `<div class="card">${icon(p)}<h3>${t}</h3><p>${d}</p></div>`).join('');
+
+  const g = document.getElementById('gal');
+  const step = dir => g.scrollBy({ left: dir * g.querySelector('figure').offsetWidth * 1.02, behavior: 'smooth' });
+  document.getElementById('prev').onclick = () => step(-1);
+  document.getElementById('next').onclick = () => step(1);
+  g.tabIndex = 0;
+  g.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+
+  const ico = {
+    crown: '<path d="M6 30h28l2-16-9 7-7-12-7 12-9-7z" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linejoin="round"/>',
+    aura: '<circle cx="20" cy="20" r="6" fill="currentColor"/><circle cx="20" cy="20" r="12" stroke="currentColor" stroke-width="2" fill="none" stroke-dasharray="3 4"/>',
+    trail: '<path d="M6 30c8 0 8-8 14-8s6-12 14-12" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="34" cy="10" r="3" fill="currentColor"/>',
+    hat: '<path d="M8 28h24M13 28l2-14h10l2 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linejoin="round"/>',
+    glow: '<path d="M14 8h12v6l4 4v14H10V18l4-4z" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linejoin="round"/>',
+    spark: '<path d="M20 4l3 11 11 3-11 3-3 11-3-11-11-3 11-3z" fill="currentColor"/>',
+    skull: '<path d="M8 18a12 12 0 0 1 24 0v6h-4v6H12v-6H8z" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linejoin="round"/><circle cx="15" cy="19" r="2.5" fill="currentColor"/><circle cx="25" cy="19" r="2.5" fill="currentColor"/>',
+    bolt: '<path d="M22 4L10 22h9l-2 14 13-19h-9z" fill="currentColor"/>',
+    sound: '<path d="M8 16h6l8-6v20l-8-6H8z" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M27 14c3 3 3 9 0 12M31 10c5 5 5 15 0 20" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+    wave: '<path d="M8 24c3-8 6 8 9 0s6-8 9 0 6 8 9 0" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+    note: '<path d="M16 28V10l14-3v18" stroke="currentColor" stroke-width="2.4" fill="none"/><circle cx="12" cy="28" r="4" fill="currentColor"/><circle cx="26" cy="25" r="4" fill="currentColor"/>',
+    hud: '<rect x="6" y="10" width="28" height="20" rx="3" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M10 16h12M10 22h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'
+  };
+  const tabs = {
+    'Cosmetics': [['Spark-Krone', 'crown', 1], ['Aura', 'aura'], ['Licht-Trail', 'trail', 1], ['Hüte', 'hat'], ['Glow-Umriss', 'glow'], ['Funken', 'spark']],
+    'Kill Effects': [['Seelen-Raub', 'skull', 1], ['Blitz', 'bolt'], ['Funken', 'spark'], ['Epic Sounds', 'sound', 1], ['Schockwelle', 'wave'], ['Aura', 'aura']],
+    'Emotes': [['Winken', 'wave', 1], ['Jubeln', 'spark'], ['Tanzen', 'note'], ['Verbeugen', 'hat'], ['Krone', 'crown'], ['Blitz', 'bolt']],
+    'Neon HUD': [['Spotify', 'note', 1], ['Neon-HUD', 'hud', 1], ['Themes', 'glow'], ['Sounds', 'sound'], ['Animationen', 'trail'], ['Effekte', 'spark']]
+  };
+  const tabBox = document.getElementById('jtabs');
+  const grid = document.getElementById('jgrid');
+  const show = name => {
+    tabBox.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.textContent === name));
+    grid.innerHTML = tabs[name].map(([t, i, on]) =>
+      `<div class="jbox${on ? ' on' : ''}" style="color:${on ? '#40e0ff' : '#ffffff'}"><svg viewBox="0 0 40 40">${ico[i]}</svg>${t}</div>`).join('');
+  };
+  tabBox.innerHTML = Object.keys(tabs).map(n => `<button role="tab">${n}</button>`).join('');
+  tabBox.querySelectorAll('button').forEach(b => b.onclick = () => show(b.textContent));
+  show('Cosmetics');
+}
+</script>
+</body>
+</html>

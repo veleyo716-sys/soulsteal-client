@@ -1,0 +1,16 @@
+{
+  "clientName": "SoulSteal Client",
+  "owner": "Ve4leyo_",
+  "staff": [],
+  "github": {
+    "user": "veleyo716-sys",
+    "repo": "soulsteal-client",
+    "branch": "main"
+  },
+  "modpackUrl": "https://raw.githubusercontent.com/veleyo716-sys/soulsteal-client/main/modpack/modpack.json",
+  "microsoft": {
+    "clientId": "394addcd-d109-4c87-b3fd-d563df3072e4",
+    "redirectUri": "https://login.microsoftonline.com/common/oauth2/nativeclient"
+  },
+  "discord": ""
+}

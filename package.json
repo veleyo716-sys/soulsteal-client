@@ -1,0 +1,55 @@
+{
+  "name": "soulsteal-client",
+  "productName": "SoulSteal Client",
+  "version": "1.4.0",
+  "description": "SoulSteal Client \u2013 Minecraft Launcher mit Mods, Microsoft-Login und Auto-Updates",
+  "main": "src/main.js",
+  "author": "Ve4leyo_",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never",
+    "release": "electron-builder --win --publish always"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "electron-updater": "^6.3.9",
+    "minecraft-launcher-core": "^3.18.2"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "net.soulsteal.client",
+    "productName": "SoulSteal Client",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "config/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "SoulSteal Client"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "veleyo716-sys",
+        "repo": "soulsteal-client",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

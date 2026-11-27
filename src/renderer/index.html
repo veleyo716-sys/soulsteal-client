@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>SoulSteal Client</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="souls"></canvas>
+  <div class="vignette"></div>
+
+  <!-- Titelleiste -->
+  <header class="titlebar">
+    <div class="tb-brand">
+      <svg class="logo-sm" viewBox="0 0 64 64"><use href="#soul-logo"/></svg>
+      <span>SOULSTEAL</span><em id="tb-version">v1.0.0</em>
+    </div>
+    <div id="update-pill" class="update-pill hidden"></div>
+    <div class="tb-buttons">
+      <button data-win="min" title="Minimieren">&#8211;</button>
+      <button data-win="max" title="Maximieren">&#9633;</button>
+      <button data-win="close" class="close" title="Schließen">&#10005;</button>
+    </div>
+  </header>
+
+  <!-- Login -->
+  <section id="login" class="login">
+    <div class="login-card">
+      <svg class="logo-xl" viewBox="0 0 64 64"><use href="#soul-logo"/></svg>
+      <h1 class="glitch" data-text="SOULSTEAL">SOULSTEAL</h1>
+      <p class="sub">CLIENT</p>
+      <button id="btn-login" class="btn-ms">
+        <span class="ms-logo"><i></i><i></i><i></i><i></i></span>
+        Mit Microsoft anmelden
+      </button>
+      <p id="login-error" class="error"></p>
+      <p class="hint">Du brauchst ein Microsoft-Konto mit Minecraft Java Edition.</p>
+    </div>
+  </section>
+
+  <!-- App -->
+  <main id="app" class="app hidden">
+    <nav class="sidebar">
+      <button class="nav active" data-view="play" title="Spielen">
+        <svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span>Play</span>
+      </button>
+      <button class="nav" data-view="profiles" title="Profile">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.8-1.6 1.8-2.3 3-2.3s2.2.7 3 2.3M14 10h4M14 13h3"/></svg><span>Profile</span>
+      </button>
+      <button class="nav" data-view="mods" title="Mods">
+        <svg viewBox="0 0 24 24"><path d="M4 6h7v5H4zM13 6h7v5h-7zM4 13h7v5H4zM13 13h7v5h-7z"/></svg><span>Mods</span>
+      </button>
+      <button class="nav" data-view="browse" title="Mod-Browser">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>Browse</span>
+      </button>
+      <button class="nav" data-view="skins" title="Skins">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r=".6"/><circle cx="15" cy="10" r=".6"/><path d="M8.5 14.5c1.9 2 5.1 2 7 0"/></svg><span>Skins</span>
+      </button>
+      <button class="nav" data-view="capes" title="Capes">
+        <svg viewBox="0 0 24 24"><path d="M7 3h10l-1 5 3 13H5l3-13z"/><path d="M9 3c0 2 1.3 3 3 3s3-1 3-3"/></svg><span>Capes</span>
+      </button>
+      <button class="nav" data-view="news" title="News">
+        <svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2h-1M7 8h7M7 12h7M7 16h4"/></svg><span>News</span>
+      </button>
+      <button class="nav" data-view="settings" title="Einstellungen">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Settings</span>
+      </button>
+      <button class="nav owner-only hidden" data-view="owner" title="Owner Panel">
+        <svg viewBox="0 0 24 24"><path d="M3 8l4.5 3L12 4l4.5 7L21 8l-2 11H5z"/></svg><span>Owner</span>
+      </button>
+      <div class="spacer"></div>
+      <div class="player" id="player">
+        <img id="player-head" alt="" />
+        <div>
+          <b id="player-name">Spieler</b>
+          <span id="player-rank" class="rank">PLAYER</span>
+        </div>
+        <button id="btn-logout" title="Abmelden">&#x23FB;</button>
+      </div>
+    </nav>
+
+    <!-- PLAY -->
+    <section class="view active" id="view-play">
+      <div class="hero">
+        <svg class="logo-hero" viewBox="0 0 64 64"><use href="#soul-logo"/></svg>
+        <h1 class="glitch big" data-text="SOULSTEAL">SOULSTEAL</h1>
+        <p class="tagline">Steal their souls. Not your FPS.</p>
+      </div>
+
+      <div class="play-bar">
+        <div class="profile-select">
+          <label>Profil</label>
+          <select id="profile"></select>
+        </div>
+        <button id="btn-play" class="btn-play">
+          <span class="play-glow"></span>
+          <span class="play-text">SPIELEN</span>
+        </button>
+        <div class="stats">
+          <div><b id="stat-mods">0</b><span>Mods</span></div>
+          <div><b id="stat-ram">4 GB</b><span>RAM</span></div>
+        </div>
+      </div>
+
+      <div class="progress-wrap hidden" id="progress-wrap">
+        <div class="progress"><div class="bar" id="progress-bar"></div></div>
+        <p id="progress-text">Bereit</p>
+      </div>
+
+      <div class="news-strip" id="news-strip"></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="view" id="view-profiles">
+      <div class="view-head">
+        <h2>Profile</h2>
+        <div class="head-actions"><button class="btn-grad" id="btn-new-profile">+ Profil erstellen</button></div>
+      </div>
+      <div id="new-profile" class="card new-profile hidden">
+        <label class="row"><span>Name</span><input id="np-name" maxlength="32" placeholder="z. B. PvP, Survival, Tuffi…" /></label>
+        <label class="row"><span>Minecraft-Version</span><select id="np-version"></select></label>
+        <label class="row"><span>Mods</span>
+          <select id="np-base">
+            <option value="soulsteal">Alle SoulSteal-Mods</option>
+            <option value="empty">Leer (nur Fabric API)</option>
+          </select>
+        </label>
+        <div class="row end"><button class="btn-ghost" id="np-cancel">Abbrechen</button><button class="btn-grad" id="np-create">Erstellen</button></div>
+      </div>
+      <div id="profile-list" class="profile-list"></div>
+    </section>
+
+    <!-- SKINS -->
+    <section class="view" id="view-skins">
+      <div class="view-head">
+        <h2>Skins</h2>
+        <div class="head-actions">
+          <button class="btn-ghost" id="btn-skin-import">Aktuellen Skin importieren</button>
+          <select id="skin-variant">
+            <option value="classic">Classic (breite Arme)</option>
+            <option value="slim">Slim (dünne Arme)</option>
+          </select>
+          <button class="btn-grad" id="btn-skin-add">+ Skin hinzufügen</button>
+        </div>
+      </div>
+      <p class="muted">Deine Skin-Sammlung. „Anwenden“ setzt den Skin direkt als deinen echten Minecraft-Skin – auf jedem Server sichtbar.</p>
+      <div id="skin-list" class="skin-grid"></div>
+    </section>
+
+    <!-- CAPES -->
+    <section class="view" id="view-capes">
+      <div class="view-head"><h2>Capes</h2></div>
+      <p class="muted">Deine offiziellen Minecraft-Capes. Klick auf ein Cape, um es zu tragen – auf jedem Server sichtbar. Eigene SoulSteal-Capes kommen später.</p>
+      <div id="cape-list" class="cape-grid"></div>
+    </section>
+
+    <!-- MODS -->
+    <section class="view" id="view-mods">
+      <div class="view-head">
+        <h2>Mods <small id="mods-profile"></small></h2>
+        <div class="head-actions">
+          <input id="mod-search" placeholder="Mod suchen…" />
+          <button class="btn-ghost" id="btn-modfolder">Mod-Ordner öffnen</button>
+        </div>
+      </div>
+      <p class="muted">Alle Mods werden beim Start automatisch geladen und aktuell gehalten. Eigene .jar-Dateien im Mod-Ordner bleiben erhalten.</p>
+      <div id="mod-list" class="mod-grid"></div>
+    </section>
+
+    <!-- CONTENT-BROWSER -->
+    <section class="view" id="view-browse">
+      <div class="view-head"><h2>Browse</h2></div>
+      <div id="browse-root"></div>
+    </section>
+
+    <!-- PROFILSEITE -->
+    <section class="view" id="view-profile">
+      <div class="pp-crumb"><button id="pp-back">← Zurück</button><span>/</span><b id="pp-crumb"></b></div>
+      <div class="pp-head">
+        <div class="pp-icon" id="pp-icon"></div>
+        <div class="pp-meta">
+          <h1 id="pp-name"></h1>
+          <div class="pp-chips" id="pp-chips"></div>
+        </div>
+        <div class="pp-actions">
+          <button class="pp-play" id="pp-play">▶ SPIELEN</button>
+          <button class="btn-ghost pp-sq" id="pp-folder" title="Ordner öffnen">📁</button>
+          <button class="btn-ghost pp-sq btn-danger hidden" id="pp-delete" title="Profil löschen">🗑</button>
+        </div>
+      </div>
+      <div class="pp-stats">
+        <div class="pp-stat"><span>Zuletzt gespielt</span><b id="pp-last">–</b></div>
+        <div class="pp-stat"><span>Spielzeit</span><b id="pp-time">–</b></div>
+        <div class="pp-stat"><span>Speicher</span><b id="pp-disk">–</b></div>
+      </div>
+      <div class="pp-body">
+        <div class="pp-main" id="pp-main"></div>
+        <aside class="pp-side">
+          <small>INHALT</small>
+          <button class="pp-nav active" data-sec="mod"><i>🧩</i>Mods<b id="pp-count"></b></button>
+          <button class="pp-nav" data-sec="resourcepack"><i>🎨</i>Texturepacks</button>
+          <button class="pp-nav" data-sec="shader"><i>✨</i>Shader</button>
+          <small>WELT</small>
+          <button class="pp-nav" data-sec="worlds"><i>🌍</i>Welten</button>
+          <button class="pp-nav" data-sec="screens"><i>📷</i>Screenshots</button>
+          <button class="pp-nav" data-sec="logs"><i>📜</i>Logs</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- NEWS -->
+    <section class="view" id="view-news">
+      <div class="view-head"><h2>News</h2></div>
+      <div id="news-list" class="news-list"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings">
+      <div class="view-head"><h2>Einstellungen</h2></div>
+      <div class="card">
+        <label class="row">
+          <span>Sprache</span>
+          <select id="lang">
+            <option value="de">Deutsch</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Arbeitsspeicher (RAM)<small>Mehr ist nicht immer besser – 4–6 GB sind ideal.</small></span>
+          <span class="range"><input type="range" id="ram" min="2" max="16" step="1" /><b id="ram-val">4 GB</b></span>
+        </label>
+        <label class="row">
+          <span>Launcher beim Spielen verstecken</span>
+          <input type="checkbox" class="toggle" id="close-on-launch" />
+        </label>
+        <label class="row">
+          <span>Extra JVM-Argumente<small>Nur wenn du weißt, was du tust.</small></span>
+          <input id="jvm-args" placeholder="-XX:+UseG1GC" />
+        </label>
+        <div class="row">
+          <span>Spielordner</span>
+          <button class="btn-ghost" id="btn-gamefolder">Öffnen</button>
+        </div>
+      </div>
+      <details class="card logs">
+        <summary>Game-Logs</summary>
+        <pre id="logs"></pre>
+      </details>
+    </section>
+
+    <!-- OWNER -->
+    <section class="view" id="view-owner">
+      <div class="view-head"><h2>Owner Panel <span class="crown">👑</span></h2></div>
+      <p class="muted">Du bist der Owner vom SoulSteal Client. Alles, was du hier änderst, bekommen alle Spieler automatisch beim nächsten Start.</p>
+      <div class="owner-grid">
+        <button class="owner-card" data-owner="modpack">
+          <b>Mods & News bearbeiten</b>
+          <span>modpack.json auf GitHub – Mods hinzufügen, News posten. Gilt sofort für alle.</span>
+        </button>
+        <button class="owner-card" data-owner="release">
+          <b>Neues Launcher-Update</b>
+          <span>Release auf GitHub – alle Launcher updaten sich automatisch.</span>
+        </button>
+        <button class="owner-card" data-owner="config">
+          <b>Owner & Staff ändern</b>
+          <span>soulsteal.config.json – Owner-Name und Staff-Liste.</span>
+        </button>
+        <button class="owner-card" data-owner="repo">
+          <b>GitHub-Repo öffnen</b>
+          <span>Den kompletten Code von deinem Client.</span>
+        </button>
+      </div>
+      <div class="card">
+        <div class="row"><span>Modpack-Quelle</span><b id="pack-source">–</b></div>
+        <div class="row"><span>Launcher-Version</span><b id="owner-version">–</b></div>
+        <div class="row"><span>Daten-Ordner</span><b id="owner-data">–</b></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- SoulSteal-Logo: Seelen-Laterne (Pixel-Art) -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="soulGrad" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#ff1f4b"/>
+        <stop offset="0.55" stop-color="#b026ff"/>
+        <stop offset="1" stop-color="#40e0ff"/>
+      </linearGradient>
+      <symbol id="soul-logo" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="0" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="8" y="0" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="6" y="1" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="9" y="1" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="7" y="2" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="8" y="2" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="5" y="3" width="1.02" height="1.02" fill="#150f1c"/><rect x="6" y="3" width="1.02" height="1.02" fill="#150f1c"/><rect x="7" y="3" width="1.02" height="1.02" fill="#150f1c"/><rect x="8" y="3" width="1.02" height="1.02" fill="#150f1c"/><rect x="9" y="3" width="1.02" height="1.02" fill="#150f1c"/><rect x="10" y="3" width="1.02" height="1.02" fill="#150f1c"/><rect x="4" y="4" width="1.02" height="1.02" fill="#150f1c"/><rect x="5" y="4" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="6" y="4" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="7" y="4" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="8" y="4" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="9" y="4" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="10" y="4" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="11" y="4" width="1.02" height="1.02" fill="#150f1c"/><rect x="4" y="5" width="1.02" height="1.02" fill="#150f1c"/><rect x="5" y="5" width="1.02" height="1.02" fill="#3b3346"/><rect x="6" y="5" width="1.02" height="1.02" fill="#3b3346"/><rect x="7" y="5" width="1.02" height="1.02" fill="#3b3346"/><rect x="8" y="5" width="1.02" height="1.02" fill="#3b3346"/><rect x="9" y="5" width="1.02" height="1.02" fill="#3b3346"/><rect x="10" y="5" width="1.02" height="1.02" fill="#3b3346"/><rect x="11" y="5" width="1.02" height="1.02" fill="#150f1c"/><rect x="3" y="6" width="1.02" height="1.02" fill="#150f1c"/><rect x="4" y="6" width="1.02" height="1.02" fill="#150f1c"/><rect x="5" y="6" width="1.02" height="1.02" fill="#150f1c"/><rect x="6" y="6" width="1.02" height="1.02" fill="#150f1c"/><rect x="7" y="6" width="1.02" height="1.02" fill="#150f1c"/><rect x="8" y="6" width="1.02" height="1.02" fill="#150f1c"/><rect x="9" y="6" width="1.02" height="1.02" fill="#150f1c"/><rect x="10" y="6" width="1.02" height="1.02" fill="#150f1c"/><rect x="11" y="6" width="1.02" height="1.02" fill="#150f1c"/><rect x="12" y="6" width="1.02" height="1.02" fill="#150f1c"/><rect x="3" y="7" width="1.02" height="1.02" fill="#150f1c"/><rect x="4" y="7" width="1.02" height="1.02" fill="#3b3346"/><rect x="5" y="7" width="1.02" height="1.02" fill="#0d3442"/><rect x="6" y="7" width="1.02" height="1.02" fill="#0d3442"/><rect x="7" y="7" width="1.02" height="1.02" fill="#8ff2ff"/><rect x="8" y="7" width="1.02" height="1.02" fill="#0d3442"/><rect x="9" y="7" width="1.02" height="1.02" fill="#0d3442"/><rect x="10" y="7" width="1.02" height="1.02" fill="#0d3442"/><rect x="11" y="7" width="1.02" height="1.02" fill="#3b3346"/><rect x="12" y="7" width="1.02" height="1.02" fill="#150f1c"/><rect x="3" y="8" width="1.02" height="1.02" fill="#150f1c"/><rect x="4" y="8" width="1.02" height="1.02" fill="#3b3346"/><rect x="5" y="8" width="1.02" height="1.02" fill="#0d3442"/><rect x="6" y="8" width="1.02" height="1.02" fill="#0d3442"/><rect x="7" y="8" width="1.02" height="1.02" fill="#8ff2ff"/><rect x="8" y="8" width="1.02" height="1.02" fill="#40e0ff"/><rect x="9" y="8" width="1.02" height="1.02" fill="#0d3442"/><rect x="10" y="8" width="1.02" height="1.02" fill="#0d3442"/><rect x="11" y="8" width="1.02" height="1.02" fill="#3b3346"/><rect x="12" y="8" width="1.02" height="1.02" fill="#150f1c"/><rect x="3" y="9" width="1.02" height="1.02" fill="#150f1c"/><rect x="4" y="9" width="1.02" height="1.02" fill="#3b3346"/><rect x="5" y="9" width="1.02" height="1.02" fill="#0d3442"/><rect x="6" y="9" width="1.02" height="1.02" fill="#8ff2ff"/><rect x="7" y="9" width="1.02" height="1.02" fill="#40e0ff"/><rect x="8" y="9" width="1.02" height="1.02" fill="#40e0ff"/><rect x="9" y="9" width="1.02" height="1.02" fill="#8ff2ff"/><rect x="10" y="9" width="1.02" height="1.02" fill="#0d3442"/><rect x="11" y="9" width="1.02" height="1.02" fill="#3b3346"/><rect x="12" y="9" width="1.02" height="1.02" fill="#150f1c"/><rect x="3" y="10" width="1.02" height="1.02" fill="#150f1c"/><rect x="4" y="10" width="1.02" height="1.02" fill="#3b3346"/><rect x="5" y="10" width="1.02" height="1.02" fill="#0d3442"/><rect x="6" y="10" width="1.02" height="1.02" fill="#40e0ff"/><rect x="7" y="10" width="1.02" height="1.02" fill="#e8fdff"/><rect x="8" y="10" width="1.02" height="1.02" fill="#e8fdff"/><rect x="9" y="10" width="1.02" height="1.02" fill="#40e0ff"/><rect x="10" y="10" width="1.02" height="1.02" fill="#0d3442"/><rect x="11" y="10" width="1.02" height="1.02" fill="#3b3346"/><rect x="12" y="10" width="1.02" height="1.02" fill="#150f1c"/><rect x="3" y="11" width="1.02" height="1.02" fill="#150f1c"/><rect x="4" y="11" width="1.02" height="1.02" fill="#3b3346"/><rect x="5" y="11" width="1.02" height="1.02" fill="#8ff2ff"/><rect x="6" y="11" width="1.02" height="1.02" fill="#40e0ff"/><rect x="7" y="11" width="1.02" height="1.02" fill="#e8fdff"/><rect x="8" y="11" width="1.02" height="1.02" fill="#e8fdff"/><rect x="9" y="11" width="1.02" height="1.02" fill="#40e0ff"/><rect x="10" y="11" width="1.02" height="1.02" fill="#8ff2ff"/><rect x="11" y="11" width="1.02" height="1.02" fill="#3b3346"/><rect x="12" y="11" width="1.02" height="1.02" fill="#150f1c"/><rect x="3" y="12" width="1.02" height="1.02" fill="#150f1c"/><rect x="4" y="12" width="1.02" height="1.02" fill="#3b3346"/><rect x="5" y="12" width="1.02" height="1.02" fill="#1a86b0"/><rect x="6" y="12" width="1.02" height="1.02" fill="#40e0ff"/><rect x="7" y="12" width="1.02" height="1.02" fill="#40e0ff"/><rect x="8" y="12" width="1.02" height="1.02" fill="#40e0ff"/><rect x="9" y="12" width="1.02" height="1.02" fill="#40e0ff"/><rect x="10" y="12" width="1.02" height="1.02" fill="#1a86b0"/><rect x="11" y="12" width="1.02" height="1.02" fill="#3b3346"/><rect x="12" y="12" width="1.02" height="1.02" fill="#150f1c"/><rect x="3" y="13" width="1.02" height="1.02" fill="#150f1c"/><rect x="4" y="13" width="1.02" height="1.02" fill="#150f1c"/><rect x="5" y="13" width="1.02" height="1.02" fill="#150f1c"/><rect x="6" y="13" width="1.02" height="1.02" fill="#150f1c"/><rect x="7" y="13" width="1.02" height="1.02" fill="#150f1c"/><rect x="8" y="13" width="1.02" height="1.02" fill="#150f1c"/><rect x="9" y="13" width="1.02" height="1.02" fill="#150f1c"/><rect x="10" y="13" width="1.02" height="1.02" fill="#150f1c"/><rect x="11" y="13" width="1.02" height="1.02" fill="#150f1c"/><rect x="12" y="13" width="1.02" height="1.02" fill="#150f1c"/><rect x="4" y="14" width="1.02" height="1.02" fill="#150f1c"/><rect x="5" y="14" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="6" y="14" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="7" y="14" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="8" y="14" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="9" y="14" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="10" y="14" width="1.02" height="1.02" fill="#6a5f7a"/><rect x="11" y="14" width="1.02" height="1.02" fill="#150f1c"/><rect x="5" y="15" width="1.02" height="1.02" fill="#150f1c"/><rect x="6" y="15" width="1.02" height="1.02" fill="#150f1c"/><rect x="7" y="15" width="1.02" height="1.02" fill="#150f1c"/><rect x="8" y="15" width="1.02" height="1.02" fill="#150f1c"/><rect x="9" y="15" width="1.02" height="1.02" fill="#150f1c"/><rect x="10" y="15" width="1.02" height="1.02" fill="#150f1c"/></symbol>
+    </defs>
+  </svg>
+
+  <script src="i18n.js"></script>
+  <script src="particles.js"></script>
+  <script src="app.js"></script>
+  <script src="contentui.js"></script>
+</body>
+</html>

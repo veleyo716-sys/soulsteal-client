@@ -1,0 +1,328 @@
+// SoulSteal Client – Browse (Modpacks, Mods, Texturepacks, Shader) & Profilseite
+(() => {
+  const CT = { modpack: 'Modpacks', mod: 'Mods', resourcepack: 'Texturepacks', shader: 'Shader' };
+  const packButtons = new Map();
+  let sources = { modrinth: true, curseforge: false };
+  const sourcesReady = soul.contentSources().then(x => { sources = x; }).catch(() => {});
+  const SRC = { modrinth: 'Modrinth', curseforge: 'CurseForge' };
+
+  const fmtSize = b => b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : b >= 1e3 ? Math.round(b / 1e3) + ' KB' : b + ' B';
+  const fmtDur = ms => { const m = Math.round(ms / 60000); if (m < 1) return '–'; const h = Math.floor(m / 60); return h ? `${h} Std ${m % 60} Min` : `${m} Min`; };
+  const fmtAgo = t => {
+    if (!t) return 'Noch nie';
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return 'Gerade eben';
+    if (m < 60) return `Vor ${m} Min`;
+    const h = Math.round(m / 60); if (h < 24) return `Vor ${h} Std`;
+    const d = Math.round(h / 24); return d === 1 ? 'Gestern' : `Vor ${d} Tagen`;
+  };
+
+  soul.on('mpprogress', p => {
+    const btn = packButtons.get(p.id);
+    if (btn) btn.textContent = p.total > 1 ? `${p.done}/${p.total}` : 'Lädt…';
+  });
+
+  // ================= Content-Browser =================
+  function createBrowser(root, opts) {
+    const st = { type: opts.type || opts.types[0], query: '', offset: 0, installed: new Set(), source: 'modrinth' };
+    root.innerHTML = `
+      <div class="cb-top">
+        <div class="cb-tabs">${opts.types.length > 1 ? opts.types.map(t => `<button class="cb-tab" data-t="${t}">${CT[t]}</button>`).join('') : ''}</div>
+        <div class="cb-src">
+          <button class="src active" data-src="modrinth">Modrinth</button>
+          <button class="src cf" data-src="curseforge" disabled title="CurseForge ist nicht eingerichtet">CurseForge</button>
+        </div>
+      </div>
+      <div class="cb-bar">
+        <input class="cb-q" />
+        <button class="btn-ghost cb-go">Suchen</button>
+        ${opts.pid ? '' : '<label class="cb-target"><span>Installieren in</span><select class="cb-pid"></select></label>'}
+      </div>
+      <div class="cb-list"></div>
+      <div class="browse-more"><button class="btn-ghost cb-more hidden">Mehr laden</button></div>`;
+    const q = s => root.querySelector(s);
+    const sel = q('.cb-pid');
+    const pid = () => opts.pid || (sel && sel.value) || currentProfile().id;
+
+    function fillTargets() {
+      if (!sel) return;
+      const keep = sel.value;
+      sel.innerHTML = state.profiles.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.gameVersion)})</option>`).join('');
+      sel.value = state.profiles.some(p => p.id === keep) ? keep : currentProfile().id;
+    }
+    function paintTabs() {
+      root.querySelectorAll('.cb-tab').forEach(b => b.classList.toggle('active', b.dataset.t === st.type));
+      if (q('.cb-target')) q('.cb-target').classList.toggle('hidden', st.type === 'modpack');
+      q('.cb-q').placeholder = `${CT[st.type]} auf ${SRC[st.source]} suchen…`;
+      root.querySelectorAll('.src').forEach(b => b.classList.toggle('active', b.dataset.src === st.source));
+    }
+    async function load(reset) {
+      const list = q('.cb-list');
+      if (reset) { st.offset = 0; list.innerHTML = '<p class="muted">Lädt…</p>'; }
+      const [r, ids] = await Promise.all([soul.contentSearch(st.type, st.query, st.offset, pid(), st.source), soul.contentInstalled(st.type, pid())]);
+      st.installed = new Set(ids);
+      if (reset) list.innerHTML = '';
+      if (!r.ok) { list.innerHTML = `<p class="muted">Fehler: ${esc(r.error)}</p>`; return; }
+      if (!r.hits.length && reset) list.innerHTML = '<p class="muted">Nichts gefunden.</p>';
+      r.hits.forEach(m => list.appendChild(card(m, st.type)));
+      st.offset += r.hits.length;
+      q('.cb-more').classList.toggle('hidden', st.offset >= r.total);
+    }
+    function card(m, type) {
+      const el = document.createElement('div');
+      el.className = 'bmod';
+      el.innerHTML = `
+        ${m.icon ? `<img src="${esc(m.icon)}" alt="" loading="lazy" />` : `<div class="noicon">${esc(m.title[0])}</div>`}
+        <div class="bmod-info">
+          <b>${esc(m.title)}</b>
+          <small>von ${esc(m.author)} · ${fmt(m.downloads)} Downloads</small>
+          <p>${esc(m.description)}</p>
+          <div class="tags">${m.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+        </div>
+        <button class="bmod-btn"></button>`;
+      const btn = el.querySelector('.bmod-btn');
+      const paint = () => {
+        const on = st.installed.has(m.id);
+        btn.classList.toggle('installed', on);
+        btn.textContent = on ? 'Installiert ✓' : 'Installieren';
+        btn.title = on && type === 'mod' ? 'Klicken zum Entfernen' : '';
+      };
+      paint();
+      btn.onclick = async () => {
+        if (st.installed.has(m.id)) {
+          if (type === 'mod') {
+            await soul.browseRemove(m.id, pid());
+            st.installed.delete(m.id); paint(); toast(`${m.title} entfernt`);
+            opts.onChange && opts.onChange();
+          } else if (type !== 'modpack') toast('Entfernen kannst du auf der Profilseite.');
+          return;
+        }
+        btn.disabled = true; btn.textContent = 'Lädt…';
+        if (type === 'modpack') packButtons.set(m.id, btn);
+        const res = await soul.contentInstall(type, m.id, m.title, pid());
+        packButtons.delete(m.id);
+        btn.disabled = false;
+        if (!res.ok) { toast(res.error, true); paint(); return; }
+        st.installed.add(m.id); paint();
+        if (type === 'modpack') {
+          state.profiles = res.profiles; state.settings = res.settings;
+          renderProfiles(); renderProfileList(); fillTargets();
+          const sk = res.profile?.skipped?.length || 0;
+          toast(sk ? `Modpack „${m.title}“ installiert – ${sk} Datei(en) erlaubt der Ersteller nicht, die fehlen` : `Modpack „${m.title}“ installiert – neues Profil erstellt`, sk > 0);
+        } else toast(`${m.title} installiert`);
+        opts.onChange && opts.onChange();
+      };
+      return el;
+    }
+
+    root.querySelectorAll('.cb-tab').forEach(b => b.onclick = () => { st.type = b.dataset.t; paintTabs(); load(true); });
+    q('.cb-go').onclick = () => { st.query = q('.cb-q').value.trim(); load(true); };
+    q('.cb-q').onkeydown = e => { if (e.key === 'Enter') q('.cb-go').click(); };
+    q('.cb-more').onclick = () => load(false);
+    if (sel) sel.onchange = () => load(true);
+    root.querySelectorAll('.src').forEach(b => b.onclick = () => {
+      if (b.disabled || st.source === b.dataset.src) return;
+      st.source = b.dataset.src; paintTabs(); load(true);
+    });
+    sourcesReady.then(() => {
+      const cfb = root.querySelector('.src.cf');
+      cfb.disabled = !sources.curseforge;
+      cfb.title = sources.curseforge ? '' : 'CurseForge ist nicht eingerichtet';
+    });
+    fillTargets(); paintTabs();
+    return { refresh() { fillTargets(); load(true); } };
+  }
+
+  // Browse-Seite
+  let mainBrowser = null;
+  document.querySelector('.nav[data-view="browse"]').addEventListener('click', () => {
+    if (!mainBrowser) mainBrowser = createBrowser($('#browse-root'), { types: ['modpack', 'mod', 'resourcepack', 'shader'] });
+    mainBrowser.refresh();
+  });
+  window.refreshBrowser = () => { if (mainBrowser) mainBrowser.refresh(); };
+
+  // ================= Profilseite =================
+  const pp = { id: null, sec: 'mod' };
+  const prof = () => state.profiles.find(p => p.id === pp.id);
+  const iconHtml = p => p.icon ? `<img src="${esc(p.icon)}" alt="" />` : p.custom ? esc(p.name[0].toUpperCase()) : LANTERN;
+
+  window.openProfilePage = id => {
+    pp.id = id;
+    const p = prof();
+    if (!p) return;
+    $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-profile'));
+    $$('.nav').forEach(n => n.classList.toggle('active', n.dataset.view === 'profiles'));
+    $('#pp-crumb').textContent = p.name;
+    $('#pp-name').textContent = p.name;
+    $('#pp-icon').innerHTML = iconHtml(p);
+    const kind = p.base === 'modpack' ? `📦 Modpack ${p.modpack?.version ? 'v' + p.modpack.version : ''}` : p.custom ? '✎ Eigenes Profil' : '🏮 SoulSteal';
+    $('#pp-chips').innerHTML = [`🎮 ${p.gameVersion}`, `🧵 Fabric${p.fabricLoader && p.fabricLoader !== 'latest' ? ' ' + p.fabricLoader : ''}`, kind]
+      .map(c => `<span class="chip">${esc(c)}</span>`).join('');
+    $('#pp-delete').classList.toggle('hidden', !p.custom);
+    $('#pp-last').textContent = '…'; $('#pp-time').textContent = '…'; $('#pp-disk').textContent = '…';
+    soul.profileInfo(id).then(i => {
+      if (pp.id !== id) return;
+      $('#pp-last').textContent = fmtAgo(i.lastPlayed);
+      $('#pp-time').textContent = fmtDur(i.playtime);
+      $('#pp-disk').textContent = fmtSize(i.disk);
+    });
+    showSec('mod');
+  };
+
+  $('#pp-back').onclick = () => goView('profiles');
+  $('#pp-folder').onclick = () => soul.profileOpen(pp.id, '');
+  $('#pp-play').onclick = async () => {
+    if (state.settings.profile !== pp.id) { state.settings = await soul.setSettings({ profile: pp.id }); renderProfiles(); renderMods(); renderStats(); }
+    goView('play'); $('#btn-play').click();
+  };
+  $('#pp-delete').onclick = async () => {
+    const b = $('#pp-delete');
+    if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Sicher?'; setTimeout(() => { b.dataset.confirm = ''; b.textContent = '🗑'; }, 3000); return; }
+    b.dataset.confirm = ''; b.textContent = '🗑';
+    applyProfiles(await soul.profileDelete(pp.id));
+    toast('Profil gelöscht');
+    goView('profiles');
+  };
+  $$('.pp-nav').forEach(b => b.onclick = () => showSec(b.dataset.sec));
+
+  function toolbar(addLabel, folder, extra = '') {
+    return `<div class="pp-tools">
+      <input class="pp-filter" placeholder="Durchsuchen…" />
+      ${extra}
+      <button class="btn-ghost pp-open">📁 Ordner</button>
+      ${addLabel ? `<button class="btn-grad pp-add-btn">${addLabel}</button>` : ''}
+    </div>
+    <div class="pp-add hidden"></div>
+    <div class="pp-list"></div>`;
+  }
+
+  function wireToolbar(type, folder, render) {
+    const main = $('#pp-main');
+    main.querySelector('.pp-open').onclick = () => soul.profileOpen(pp.id, folder);
+    main.querySelector('.pp-filter').oninput = render;
+    const addBtn = main.querySelector('.pp-add-btn');
+    if (addBtn) addBtn.onclick = () => {
+      const box = main.querySelector('.pp-add');
+      const open = box.classList.toggle('hidden') === false;
+      addBtn.textContent = open ? '✕ Schließen' : addBtn.dataset.label;
+      if (open && !box.dataset.ready) {
+        box.dataset.ready = '1';
+        createBrowser(box, { types: [type], pid: pp.id, onChange: render }).refresh();
+      }
+    };
+    if (addBtn) addBtn.dataset.label = addBtn.textContent;
+  }
+
+  async function showSec(sec) {
+    pp.sec = sec;
+    $$('.pp-nav').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
+    const main = $('#pp-main');
+    const p = prof();
+    const id = pp.id;
+
+    if (sec === 'mod') {
+      main.innerHTML = toolbar('+ Mods hinzufügen', 'mods');
+      const render = async () => {
+        if (pp.id !== id || pp.sec !== 'mod') return;
+        const f = main.querySelector('.pp-filter').value.trim().toLowerCase();
+        const list = main.querySelector('.pp-list');
+        if (p.base === 'modpack') {
+          const files = (await soul.contentList('mod', id)).filter(x => !f || x.title.toLowerCase().includes(f));
+          $('#pp-count').textContent = files.length;
+          list.innerHTML = files.length ? `<div class="file-list">${files.map(fileRow).join('')}</div>` : emptyNote('Noch keine Mods im Ordner.');
+          wireFiles(list, 'mod', render, true);
+        } else {
+          const user = Object.entries(await soul.browseInstalled(id)).filter(([, u]) => !f || u.title.toLowerCase().includes(f));
+          const userHtml = user.length ? `<div class="cat-title">Selbst hinzugefügt</div>${user.map(([mid, u]) => `
+            <div class="mod user-mod"><div class="mod-icon">${esc(u.title[0])}</div>
+              <div class="mod-info"><b>${esc(u.title)}</b><span>Modrinth</span></div>
+              <button class="btn-x" data-rm="${esc(mid)}" title="Entfernen">✕</button></div>`).join('')}` : '';
+          list.innerHTML = `<div class="mod-grid">${userHtml}${modCardsHtml(p, f)}</div>`;
+          bindToggles(list);
+          list.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { await soul.browseRemove(b.dataset.rm, id); toast('Mod entfernt'); render(); });
+          $('#pp-count').textContent = p.mods.length + user.length;
+        }
+      };
+      wireToolbar('mod', 'mods', render);
+      render();
+    }
+
+    if (sec === 'resourcepack' || sec === 'shader') {
+      const folder = sec === 'shader' ? 'shaderpacks' : 'resourcepacks';
+      main.innerHTML = toolbar(sec === 'shader' ? '+ Shader hinzufügen' : '+ Texturepacks hinzufügen', folder);
+      const render = async () => {
+        if (pp.id !== id || pp.sec !== sec) return;
+        const f = main.querySelector('.pp-filter').value.trim().toLowerCase();
+        const files = (await soul.contentList(sec, id)).filter(x => !f || x.title.toLowerCase().includes(f));
+        const list = main.querySelector('.pp-list');
+        const hint = sec === 'shader'
+          ? '<p class="muted">Shader brauchen die Mod Iris – in SoulSteal-Profilen ist sie schon drin. Im Spiel: Optionen → Grafik → Shader-Pakete.</p>'
+          : '<p class="muted">Aktivieren im Spiel unter Optionen → Ressourcenpakete.</p>';
+        list.innerHTML = hint + (files.length ? `<div class="file-list">${files.map(x => fileRow(x, false)).join('')}</div>` : emptyNote(sec === 'shader' ? 'Noch keine Shader.' : 'Noch keine Texturepacks.'));
+        wireFiles(list, sec, render, false);
+      };
+      wireToolbar(sec, folder, render);
+      render();
+    }
+
+    if (sec === 'worlds') {
+      main.innerHTML = '<div class="pp-tools"><button class="btn-ghost pp-open">📁 Welten-Ordner</button></div><div class="pp-list"><p class="muted">Lädt…</p></div>';
+      main.querySelector('.pp-open').onclick = () => soul.profileOpen(id, 'saves');
+      const w = await soul.profileWorlds(id);
+      if (pp.id !== id || pp.sec !== sec) return;
+      main.querySelector('.pp-list').innerHTML = w.length ? `<div class="world-grid">${w.map(x => `
+        <div class="wcard" data-n="${esc(x.name)}">
+          ${x.icon ? `<img src="${x.icon}" alt="" />` : '<div class="wnoicon">🌍</div>'}
+          <div><b>${esc(x.name)}</b><small>${esc(fmtAgo(x.modified))}</small></div>
+        </div>`).join('')}</div>` : emptyNote('Noch keine Welten – starte das Spiel und erstelle eine.');
+      main.querySelectorAll('.wcard').forEach(c => c.onclick = () => soul.profileOpen(id, 'saves/' + c.dataset.n));
+    }
+
+    if (sec === 'screens') {
+      main.innerHTML = '<div class="pp-tools"><button class="btn-ghost pp-open">📁 Screenshot-Ordner</button></div><div class="pp-list"><p class="muted">Lädt…</p></div>';
+      main.querySelector('.pp-open').onclick = () => soul.profileOpen(id, 'screenshots');
+      const sh = await soul.profileScreenshots(id);
+      if (pp.id !== id || pp.sec !== sec) return;
+      main.querySelector('.pp-list').innerHTML = sh.length ? `<div class="shot-grid">${sh.map(x => `
+        <div class="shot" data-n="${esc(x.name)}"><img src="${x.thumb}" alt="" /><small>${esc(fmtAgo(x.modified))}</small></div>`).join('')}</div>`
+        : emptyNote('Noch keine Screenshots – im Spiel mit F2.');
+      main.querySelectorAll('.shot').forEach(c => c.onclick = () => soul.profileOpen(id, 'screenshots', c.dataset.n));
+    }
+
+    if (sec === 'logs') {
+      main.innerHTML = '<div class="pp-tools"><button class="btn-ghost pp-open">📁 Logs-Ordner</button><button class="btn-ghost pp-reload">↻ Neu laden</button></div><pre class="pp-log">Lädt…</pre>';
+      main.querySelector('.pp-open').onclick = () => soul.profileOpen(id, 'logs');
+      const load = async () => {
+        const t = await soul.profileLogs(id);
+        const pre = main.querySelector('.pp-log');
+        if (!pre) return;
+        pre.textContent = t || 'Noch keine Logs – starte das Spiel einmal.';
+        pre.scrollTop = pre.scrollHeight;
+      };
+      main.querySelector('.pp-reload').onclick = load;
+      load();
+    }
+  }
+
+  const emptyNote = t => `<div class="empty-note">${esc(t)}</div>`;
+  function fileRow(x, toggle = true) {
+    return `<div class="frow ${x.disabled ? 'off' : ''}" data-n="${esc(x.name)}">
+      <div class="mod-icon">${x.folder ? '📁' : esc((x.title[0] || '?').toUpperCase())}</div>
+      <div class="mod-info"><b>${esc(x.title)}</b><span>${x.folder ? 'Ordner' : fmtSize(x.size)}</span></div>
+      ${toggle ? `<input type="checkbox" class="toggle ftoggle" ${x.disabled ? '' : 'checked'} />` : ''}
+      <button class="btn-x" title="Löschen">✕</button>
+    </div>`;
+  }
+  function wireFiles(list, type, render) {
+    list.querySelectorAll('.frow').forEach(row => {
+      const n = row.dataset.n;
+      const t = row.querySelector('.ftoggle');
+      if (t) t.onchange = async () => { await soul.contentToggle(type, n, t.checked, pp.id); render(); };
+      row.querySelector('.btn-x').onclick = async e => {
+        const b = e.currentTarget;
+        if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = '?'; setTimeout(() => { b.dataset.confirm = ''; b.textContent = '✕'; }, 2500); return; }
+        await soul.contentRemove(type, n, pp.id); toast('Gelöscht'); render();
+      };
+    });
+  }
+})();
