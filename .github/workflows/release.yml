@@ -1,9 +1,10 @@
 name: SoulSteal Release
 
-# Startet automatisch, wenn auf GitHub ein Release veröffentlicht wird (Tag z. B. v1.4.0)
+# Startet automatisch, wenn ein Versions-Tag (z. B. v1.5.0) hochgeladen wird
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - "v*"
 
 permissions:
   contents: write
@@ -16,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Version aus dem Release-Tag uebernehmen
+      - name: Version aus dem Tag uebernehmen
         shell: bash
         run: npm pkg set version="${GITHUB_REF_NAME#v}"
       - name: CurseForge-Schluessel eintragen
@@ -31,10 +32,11 @@ jobs:
       - name: Installer bauen
         shell: bash
         run: npx electron-builder --win --publish never -c.nsis.artifactName='SoulSteal-Client-Setup-${version}.${ext}'
-      - name: Installer an das Release haengen
+      - name: Release erstellen und Installer anhaengen
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "SoulSteal Client ${GITHUB_REF_NAME#v}" --notes "Neue Version vom SoulSteal Client. Der Client updatet sich automatisch – neue Spieler laden unten bei Assets die Setup-Datei."
           cd dist
           gh release upload "$GITHUB_REF_NAME" SoulSteal-Client-Setup-*.exe SoulSteal-Client-Setup-*.exe.blockmap latest.yml --clobber

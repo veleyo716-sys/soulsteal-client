@@ -8,6 +8,7 @@ const inst = require('./installer');
 const { SkinManager } = require('./account');
 const content = require('./content');
 const { CurseForge } = require('./curseforge');
+const { DiscordRPC } = require('./discord');
 let SECRETS = {};
 try { SECRETS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'secrets.json'), 'utf8')); } catch {}
 const cf = new CurseForge(SECRETS.curseforgeKey || process.env.CURSEFORGE_KEY || '');
@@ -23,13 +24,31 @@ fs.mkdirSync(SHARED, { recursive: true });
 fs.mkdirSync(INSTANCES, { recursive: true });
 
 const SETTINGS_FILE = path.join(DATA, 'settings.json');
-const defaultSettings = { profile: null, ramGB: 4, toggles: {}, closeOnLaunch: false, jvmArgs: '', lang: 'de', customProfiles: [] };
+const defaultSettings = { profile: null, ramGB: 4, toggles: {}, closeOnLaunch: false, jvmArgs: '', lang: 'de', customProfiles: [], discordRpc: true };
 let settings = { ...defaultSettings };
 try { settings = { ...defaultSettings, ...JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')) }; } catch {}
 const saveSettings = () => fs.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2));
 
 const auth = new AuthManager(DATA, CONFIG.microsoft);
 const skins = new SkinManager(DATA, auth);
+
+// ---------------- Discord-Status ----------------
+const rpc = new DiscordRPC(CONFIG.discordAppId || '');
+const appStart = Date.now();
+function discordStatus(playing) {
+  if (!settings.discordRpc) { rpc.set(null); return; }
+  const base = {
+    assets: { large_image: (CONFIG.website || '') + '/lantern.png', large_text: 'SoulSteal Client' },
+    buttons: CONFIG.website ? [{ label: 'SoulSteal herunterladen', url: CONFIG.website }] : undefined,
+    instance: false
+  };
+  if (playing) {
+    rpc.set({ ...base, details: `Spielt ${playing.name}`, state: `Minecraft ${playing.gameVersion} · Fabric`, timestamps: { start: Date.now() } });
+  } else {
+    rpc.set({ ...base, details: 'Im Launcher', state: 'Sucht Mods & Seelen', timestamps: { start: appStart } });
+  }
+}
+discordStatus(null);
 let win = null;
 let pack = null;
 let gameRunning = false;
@@ -241,6 +260,7 @@ ipcMain.handle('pack:load', async () => {
 ipcMain.handle('settings:set', (_e, patch) => {
   settings = { ...settings, ...patch };
   saveSettings();
+  if ('discordRpc' in patch) discordStatus(gameRunning ? getProfile(settings.profile) : null);
   return settings;
 });
 
@@ -305,8 +325,10 @@ ipcMain.handle('game:launch', async () => {
       }
     });
     const started = Date.now();
+    discordStatus(profile);
     launcher.on('close', code => {
       gameRunning = false;
+      discordStatus(null);
       settings.stats = settings.stats || {};
       const st = settings.stats[profile.id] || { playtime: 0 };
       st.playtime = (st.playtime || 0) + (Date.now() - started);

@@ -60,6 +60,7 @@
     'Zu viele Skin-Wechsel – warte kurz und versuch es nochmal.': 'Too many skin changes – wait a moment and try again.',
     'Kein Skin im Konto gefunden.': 'No skin found on this account.',
     'Installierte Mods': 'Installed mods',
+    'Discord-Status anzeigen': 'Show Discord status', 'Zeigt in Discord „Spielt SoulSteal Client“.': 'Shows "Playing SoulSteal Client" on Discord.',
     'Browse': 'Browse', 'Modpacks': 'Modpacks', 'Texturepacks': 'Resource packs', 'Shader': 'Shaders', 'Installieren in': 'Install to',
     '← Zurück': '← Back', '▶ SPIELEN': '▶ PLAY', 'Ordner öffnen': 'Open folder', 'Profil löschen': 'Delete profile',
     'Zuletzt gespielt': 'Last played', 'Spielzeit': 'Playtime', 'Speicher': 'Disk', 'INHALT': 'CONTENT', 'WELT': 'WORLD',

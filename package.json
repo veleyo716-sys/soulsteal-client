@@ -1,7 +1,7 @@
 {
   "name": "soulsteal-client",
   "productName": "SoulSteal Client",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "SoulSteal Client \u2013 Minecraft Launcher mit Mods, Microsoft-Login und Auto-Updates",
   "main": "src/main.js",
   "author": "Ve4leyo_",
@@ -41,7 +41,8 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "SoulSteal Client"
+      "shortcutName": "SoulSteal Client",
+      "artifactName": "SoulSteal-Client-Setup-${version}.${ext}"
     },
     "publish": [
       {

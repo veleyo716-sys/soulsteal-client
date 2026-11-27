@@ -12,5 +12,7 @@
     "clientId": "394addcd-d109-4c87-b3fd-d563df3072e4",
     "redirectUri": "https://login.microsoftonline.com/common/oauth2/nativeclient"
   },
-  "discord": ""
+  "discord": "",
+  "discordAppId": "1575992737151459328",
+  "website": "https://veleyo716-sys.github.io/soulsteal-client"
 }

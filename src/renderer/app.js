@@ -129,11 +129,13 @@ function renderSettings() {
   window.setLang(s.lang || 'de');
   $('#ram').value = s.ramGB; $('#ram-val').textContent = s.ramGB + ' GB';
   $('#close-on-launch').checked = !!s.closeOnLaunch;
+  $('#discord-rpc').checked = s.discordRpc !== false;
   $('#jvm-args').value = s.jvmArgs || '';
 }
 $('#lang').onchange = async e => { state.settings = await soul.setSettings({ lang: e.target.value }); window.setLang(e.target.value); };
 $('#ram').oninput = e => { $('#ram-val').textContent = e.target.value + ' GB'; };
 $('#ram').onchange = async e => { state.settings = await soul.setSettings({ ramGB: Number(e.target.value) }); renderStats(); };
+$('#discord-rpc').onchange = async e => { state.settings = await soul.setSettings({ discordRpc: e.target.checked }); };
 $('#close-on-launch').onchange = async e => { state.settings = await soul.setSettings({ closeOnLaunch: e.target.checked }); };
 $('#jvm-args').onchange = async e => { state.settings = await soul.setSettings({ jvmArgs: e.target.value }); };
 $('#btn-modfolder').onclick = () => soul.openFolder('mods');
