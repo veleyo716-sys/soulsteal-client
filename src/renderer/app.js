@@ -68,11 +68,17 @@ function renderProfiles() {
   };
 }
 
+// echte Anzahl aktiver Mods im Profil-Ordner (null = Ordner noch leer)
+async function realModCount(pid) {
+  try { const l = await soul.contentList('mod', pid); const n = l.filter(x => !x.disabled && !x.folder).length; return n || null; } catch { return null; }
+}
+
 function renderStats() {
   const p = currentProfile();
   const mods = p.mods.filter(m => isOn(m.slug, m)).length
     + (p.extraMods || []).filter(m => m.url && isOn('extra:' + m.file, m)).length;
   $('#stat-mods').textContent = mods;
+  realModCount(p.id).then(n => { if (n != null && currentProfile().id === p.id) $('#stat-mods').textContent = n; });
   $('#stat-ram').textContent = state.settings.ramGB + ' GB';
 }
 
@@ -177,7 +183,7 @@ function renderProfileList() {
       <div class="picon">${p.icon ? `<img src="${esc(p.icon)}" alt="" />` : p.custom ? esc(p.name[0].toUpperCase()) : LANTERN}</div>
       <div class="pinfo">
         <b>${esc(p.name)}<span class="pbadge ${p.custom ? (p.base === 'modpack' ? 'mp' : '') : 'ss'}">${p.base === 'modpack' ? 'MODPACK' : p.custom ? 'EIGENES' : 'SOULSTEAL'}</span></b>
-        <span>${esc(p.gameVersion)} · Fabric${p.base === 'modpack' ? '' : ' · ' + modCount + ' Mods'}</span>
+        <span>${esc(p.gameVersion)} · Fabric · <i class="pcount" data-pid="${esc(p.id)}">${p.base === 'modpack' ? '…' : modCount}</i> Mods</span>
       </div>
       <div class="pactions">
         <button class="btn-grad" data-act="play">▶ Spielen</button>
@@ -186,6 +192,7 @@ function renderProfileList() {
       </div>
     </div>`;
   }).join('');
+  $$('#profile-list .pcount').forEach(el => realModCount(el.dataset.pid).then(n => { if (n != null) el.textContent = n; else if (el.textContent === '…') el.textContent = '0'; }));
   $$('#profile-list .pcard').forEach(card => {
     const id = card.dataset.id;
     const select = async () => {

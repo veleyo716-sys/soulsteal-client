@@ -471,3 +471,4 @@ input[type="range"] { width: 220px; accent-color: var(--violet); }
   background: rgba(255,255,255,.15); color: #fff; font-size: 13px; cursor: pointer; opacity: 0; transition: opacity .2s; }
 #pp-icon:hover .pp-reset { opacity: 1; }
 #pp-icon .pp-reset:hover { background: var(--red); }
+.pcount { font-style: normal; }
