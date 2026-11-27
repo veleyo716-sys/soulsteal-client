@@ -1,0 +1,40 @@
+name: SoulSteal Release
+
+# Startet automatisch, wenn auf GitHub ein Release veröffentlicht wird (Tag z. B. v1.4.0)
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Version aus dem Release-Tag uebernehmen
+        shell: bash
+        run: npm pkg set version="${GITHUB_REF_NAME#v}"
+      - name: CurseForge-Schluessel eintragen
+        shell: bash
+        env:
+          CURSEFORGE_KEY: ${{ secrets.CURSEFORGE_KEY }}
+        run: |
+          if [ -n "$CURSEFORGE_KEY" ]; then
+            node -e "require('fs').writeFileSync('config/secrets.json', JSON.stringify({ curseforgeKey: process.env.CURSEFORGE_KEY }))"
+          fi
+      - run: npm install
+      - name: Installer bauen
+        shell: bash
+        run: npx electron-builder --win --publish never -c.nsis.artifactName='SoulSteal-Client-Setup-${version}.${ext}'
+      - name: Installer an das Release haengen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist
+          gh release upload "$GITHUB_REF_NAME" SoulSteal-Client-Setup-*.exe SoulSteal-Client-Setup-*.exe.blockmap latest.yml --clobber
