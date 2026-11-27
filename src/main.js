@@ -153,9 +153,27 @@ function getProfile(id) {
   }
   return inst.resolveProfile(pack, pack.profiles.find(p => p.id === id) ? id : pack.profiles[0].id);
 }
+const ICONS = path.join(DATA, 'icons');
+const iconFile = pid => path.join(ICONS, String(pid).replace(/[^\w.-]/g, '_') + '.png');
+function profileIcon(pid) { try { return 'data:image/png;base64,' + fs.readFileSync(iconFile(pid)).toString('base64'); } catch { return null; } }
 function allProfiles() {
-  return [...pack.profiles.map(p => inst.resolveProfile(pack, p.id)), ...(settings.customProfiles || []).map(p => getProfile(p.id))];
+  return [...pack.profiles.map(p => inst.resolveProfile(pack, p.id)), ...(settings.customProfiles || []).map(p => getProfile(p.id))]
+    .map(p => { const ic = profileIcon(p.id); return ic ? { ...p, icon: ic, customIcon: true } : p; });
 }
+ipcMain.handle('profile:setIcon', async (_e, pid) => {
+  const r = await dialog.showOpenDialog(win, { title: 'Profilbild auswählen', filters: [{ name: 'Bilder', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'] }], properties: ['openFile'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const { nativeImage } = require('electron');
+  let img = nativeImage.createFromPath(r.filePaths[0]);
+  if (img.isEmpty()) throw new Error('Das Bild konnte nicht gelesen werden');
+  const { width, height } = img.getSize(); const s = Math.min(width, height);
+  img = img.crop({ x: Math.floor((width - s) / 2), y: Math.floor((height - s) / 2), width: s, height: s });
+  if (s > 256) img = img.resize({ width: 256, height: 256, quality: 'best' });
+  fs.mkdirSync(ICONS, { recursive: true });
+  fs.writeFileSync(iconFile(pid), img.toPNG());
+  return profileIcon(pid);
+});
+ipcMain.handle('profile:resetIcon', (_e, pid) => { try { fs.unlinkSync(iconFile(pid)); } catch {} return true; });
 
 ipcMain.handle('profile:versions', async () => {
   try {

@@ -146,6 +146,25 @@
   const prof = () => state.profiles.find(p => p.id === pp.id);
   const iconHtml = p => p.icon ? `<img src="${esc(p.icon)}" alt="" />` : p.custom ? esc(p.name[0].toUpperCase()) : LANTERN;
 
+  function paintIcon(p) {
+    $('#pp-icon').innerHTML = iconHtml(p) + `<span class="pp-edit">✎<small>Bild ändern</small></span>` +
+      (p.customIcon ? `<button class="pp-reset" title="Standardbild">↺</button>` : '');
+    const rs = $('#pp-icon .pp-reset');
+    if (rs) rs.onclick = async e => { e.stopPropagation(); await soul.profileResetIcon(p.id); delete p.icon; delete p.customIcon; afterIcon(p); toast('Standardbild wiederhergestellt'); };
+  }
+  function afterIcon(p) {
+    if (pp.id === p.id) paintIcon(p);
+    try { renderProfiles(); } catch {} try { renderProfileList(); } catch {}
+  }
+  $('#pp-icon').onclick = async () => {
+    const p = prof(); if (!p) return;
+    try {
+      const ic = await soul.profileSetIcon(p.id);
+      if (!ic) return;
+      p.icon = ic; p.customIcon = true; afterIcon(p); toast('Profilbild geändert');
+    } catch (e) { toast(String(e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), true); }
+  };
+
   window.openProfilePage = id => {
     pp.id = id;
     const p = prof();
@@ -154,7 +173,7 @@
     $$('.nav').forEach(n => n.classList.toggle('active', n.dataset.view === 'profiles'));
     $('#pp-crumb').textContent = p.name;
     $('#pp-name').textContent = p.name;
-    $('#pp-icon').innerHTML = iconHtml(p);
+    paintIcon(p);
     const kind = p.base === 'modpack' ? `📦 Modpack ${p.modpack?.version ? 'v' + p.modpack.version : ''}` : p.custom ? '✎ Eigenes Profil' : '🏮 SoulSteal';
     $('#pp-chips').innerHTML = [`🎮 ${p.gameVersion}`, `🧵 Fabric${p.fabricLoader && p.fabricLoader !== 'latest' ? ' ' + p.fabricLoader : ''}`, kind]
       .map(c => `<span class="chip">${esc(c)}</span>`).join('');
@@ -330,8 +349,9 @@
   }
   function fileRow(x, toggle = true) {
     const p = pretty(x.title);
+    if (x.modName) { p.name = x.modName; if (x.modVersion) p.version = String(x.modVersion).replace(/\+.*$/, ''); }
     return `<div class="frow ${x.disabled ? 'off' : ''}" data-n="${esc(x.name)}">
-      <div class="mod-icon">${x.folder ? '📁' : esc((p.name[0] || '?').toUpperCase())}</div>
+      <div class="mod-icon ${x.icon ? 'has-img' : ''}">${x.icon ? `<img src="${x.icon}" alt="" loading="lazy" />` : x.folder ? '📁' : esc((p.name[0] || '?').toUpperCase())}</div>
       <div class="mod-info"><b title="${esc(x.title)}">${esc(p.name)}</b>${p.version ? `<span class="vtag">v${esc(p.version)}</span>` : ''}</div>
       <span class="fsize">${x.folder ? 'Ordner' : fmtSize(x.size)}</span>
       ${toggle ? `<input type="checkbox" class="toggle ftoggle" ${x.disabled ? '' : 'checked'} />` : ''}

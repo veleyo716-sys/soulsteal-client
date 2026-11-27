@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { nativeImage } = require('electron');
 const { download, getJson } = require('./installer');
+const AdmZip = require('adm-zip');
 
 const MODRINTH = 'https://api.modrinth.com/v2';
 const TYPES = {
@@ -60,22 +61,66 @@ function installedIds(type, gameDir) {
   return Object.keys(readJson(mapFile(gameDir, type), {}));
 }
 
+// ---------- Icons & Namen direkt aus den Mod-/Pack-Dateien ----------
+function pickIcon(icon) {
+  if (!icon) return null;
+  if (typeof icon === 'string') return icon;
+  const keys = Object.keys(icon).map(Number).filter(n => !isNaN(n)).sort((a, b) => a - b);
+  if (!keys.length) return null;
+  return icon[String(keys.find(k => k >= 64) || keys[keys.length - 1])];
+}
+function readMeta(full, type) {
+  const out = {};
+  try {
+    let get;
+    if (fs.statSync(full).isDirectory()) get = n => { const f = inside(full, n); return f && fs.existsSync(f) ? fs.readFileSync(f) : null; };
+    else { const z = new AdmZip(full); get = n => { const e = z.getEntry(String(n).replace(/^\.?\//, '')); return e ? e.getData() : null; }; }
+    const json = b => JSON.parse(b.toString('utf8').replace(/^﻿/, '').replace(/[\u0000-\u001f]+/g, ' '));
+    let iconPath = null;
+    if (type === 'mod') {
+      const fj = get('fabric.mod.json'), qj = !fj && get('quilt.mod.json');
+      if (fj) { const j = json(fj); out.name = j.name || j.id; out.version = j.version; iconPath = pickIcon(j.icon); }
+      else if (qj) { const q = json(qj).quilt_loader || {}; out.name = q.metadata?.name || q.id; out.version = q.version; iconPath = pickIcon(q.metadata?.icon); }
+    } else if (type === 'resourcepack' || type === 'shader') iconPath = 'pack.png';
+    if (out.version && /\$|\{/.test(out.version)) delete out.version;
+    const buf = iconPath && get(iconPath);
+    if (buf) {
+      let img = nativeImage.createFromBuffer(buf);
+      if (!img.isEmpty()) {
+        if (img.getSize().width > 96) img = img.resize({ width: 96, height: 96, quality: 'best' });
+        out.icon = img.toDataURL();
+      }
+    }
+  } catch { /* kaputte Datei – dann eben ohne Icon */ }
+  return out;
+}
+
 function listFolder(type, gameDir) {
   const dir = path.join(gameDir, TYPES[type].folder);
   if (!fs.existsSync(dir)) return [];
   const map = readJson(mapFile(gameDir, type), {});
   const titles = {};
   Object.values(map).forEach(m => { titles[m.file] = m.title; });
-  return fs.readdirSync(dir, { withFileTypes: true })
+  const cacheFile = path.join(dir, '.soulsteal-meta.json');
+  const cache = readJson(cacheFile, {}); const used = new Set(); let dirty = false;
+  const list = fs.readdirSync(dir, { withFileTypes: true })
     .filter(e => !e.name.startsWith('.'))
     .filter(e => e.isDirectory() || /\.(zip|jar)(\.disabled)?$/i.test(e.name))
     .map(e => {
       const full = path.join(dir, e.name);
       const st = fs.statSync(full);
       const base = e.name.replace(/\.disabled$/, '');
-      return { name: e.name, title: titles[base] || base.replace(/\.(zip|jar)$/i, ''), size: e.isDirectory() ? 0 : st.size, disabled: e.name.endsWith('.disabled'), folder: e.isDirectory() };
+      const key = base + '|' + (e.isDirectory() ? 'dir' : st.size);
+      if (!cache[key]) { cache[key] = readMeta(full, type); dirty = true; }
+      used.add(key);
+      const m = cache[key];
+      return { name: e.name, title: titles[base] || base.replace(/\.(zip|jar)$/i, ''), size: e.isDirectory() ? 0 : st.size, disabled: e.name.endsWith('.disabled'), folder: e.isDirectory(),
+        icon: m.icon || null, modName: m.name || null, modVersion: m.version || null };
     })
-    .sort((a, b) => a.title.localeCompare(b.title));
+    .sort((a, b) => (a.modName || a.title).localeCompare(b.modName || b.title));
+  for (const k of Object.keys(cache)) if (!used.has(k)) { delete cache[k]; dirty = true; }
+  if (dirty) try { fs.writeFileSync(cacheFile, JSON.stringify(cache)); } catch {}
+  return list;
 }
 
 function toggleFile(type, gameDir, name, on) {

@@ -35,6 +35,8 @@ contextBridge.exposeInMainWorld('soul', {
   contentToggle: (type, name, on, pid) => ipcRenderer.invoke('content:toggle', type, name, on, pid),
   contentRemove: (type, name, pid) => ipcRenderer.invoke('content:remove', type, name, pid),
   profileInfo: pid => ipcRenderer.invoke('profile:info', pid),
+  profileSetIcon: pid => ipcRenderer.invoke('profile:setIcon', pid),
+  profileResetIcon: pid => ipcRenderer.invoke('profile:resetIcon', pid),
   profileWorlds: pid => ipcRenderer.invoke('profile:worlds', pid),
   profileScreenshots: pid => ipcRenderer.invoke('profile:screenshots', pid),
   profileLogs: pid => ipcRenderer.invoke('profile:logs', pid),
