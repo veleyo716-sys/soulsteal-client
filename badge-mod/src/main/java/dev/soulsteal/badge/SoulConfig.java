@@ -40,6 +40,11 @@ public final class SoulConfig {
 		return FabricLoader.getInstance().getConfigDir().resolve("soulsteal.json");
 	}
 
+	/** Nur für die Vorschau außerhalb von Minecraft. */
+	public static void preview(SoulConfig c) {
+		instance = c;
+	}
+
 	public static SoulConfig get() {
 		if (instance == null) {
 			try {
@@ -57,27 +62,42 @@ public final class SoulConfig {
 		try {
 			Files.createDirectories(file().getParent());
 			Files.writeString(file(), GSON.toJson(this));
-		} catch (Exception ignored) {
+		} catch (Throwable ignored) {
 		}
 	}
 
+	/** Hervorhebungsfarbe (HUD, Rahmen). */
 	public int accentColor() {
 		return switch (accent) {
-			case 1 -> 0xFFFF2D5A;
-			case 2 -> 0xFFB44DFF;
+			case 1 -> 0xFFFF4B5C;
+			case 2 -> 0xFF40E0FF;
 			case 3 -> 0xFFFFC23D;
 			default -> 0xFF40E0FF;
 		};
 	}
 
-	/** Zweite Farbe für Verläufe. */
-	public int accentColor2() {
+	/** Verlauf-Anfang (wie der Spielen-Knopf im Launcher). */
+	public int grad1() {
 		return switch (accent) {
-			case 1 -> 0xFFB026FF;
-			case 2 -> 0xFFFF1F4B;
-			case 3 -> 0xFFFF6A00;
+			case 1 -> 0xFFFF1F4B;
+			case 2 -> 0xFFB026FF;
+			case 3 -> 0xFFFFB300;
+			default -> 0xFFFF1F6B;
+		};
+	}
+
+	/** Verlauf-Ende. */
+	public int grad2() {
+		return switch (accent) {
+			case 1 -> 0xFFFF7A1F;
+			case 2 -> 0xFF40E0FF;
+			case 3 -> 0xFFFF5E3A;
 			default -> 0xFFB026FF;
 		};
+	}
+
+	public int accentColor2() {
+		return grad2();
 	}
 
 	public String accentName() {
