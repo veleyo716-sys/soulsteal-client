@@ -3,6 +3,12 @@
   "minLauncherVersion": "1.0.0",
   "news": [
     {
+      "title": "Neu: SoulSteal-Menü im Spiel",
+      "text": "Drück im Spiel Rechts-Shift: Features an/aus, FPS, Koordinaten, Tastenanzeige und mehr.",
+      "date": "2026-11-28",
+      "tag": "NEU"
+    },
+    {
       "title": "Veleyos Customizer für alle!",
       "text": "Version 3.11.1 ist jetzt in den 26.2- und 26.3-Profilen drin. Drück im Spiel J.",
       "date": "2026-11-28",
@@ -221,12 +227,12 @@
   "globalMods": [
     {
       "name": "SoulSteal Badge",
-      "file": "soulsteal-badge-1.0.0.jar",
+      "file": "soulsteal-badge-1.1.0.jar",
       "versions": [
         "26.2",
         "26.3"
       ],
-      "url": "https://github.com/veleyo716-sys/soulsteal-client/releases/download/badge/soulsteal-badge-1.0.0.jar"
+      "url": "https://github.com/veleyo716-sys/soulsteal-client/releases/download/badge/soulsteal-badge-1.1.0.jar"
     }
   ]
 }

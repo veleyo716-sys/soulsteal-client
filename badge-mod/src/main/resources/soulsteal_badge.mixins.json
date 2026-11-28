@@ -3,6 +3,13 @@
   "minVersion": "0.8",
   "package": "dev.soulsteal.badge.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["PlayerMixin", "PlayerTabOverlayMixin"],
-  "injectors": { "defaultRequire": 0 }
+  "client": [
+    "PlayerMixin",
+    "PlayerTabOverlayMixin",
+    "KeyboardHandlerMixin",
+    "HudMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
 }

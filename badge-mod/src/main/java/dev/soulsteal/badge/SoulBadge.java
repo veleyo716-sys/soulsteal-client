@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -23,7 +24,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-/** SoulSteal Badge: eine Seelen-Laterne neben dem Namen von SoulSteal-Spielern. */
+/** SoulSteal Client Mod: Seelen-Laterne, Rechts-Shift-Menü und HUD. */
 public final class SoulBadge implements ClientModInitializer {
 	/** Zeichen aus assets/minecraft/font/default.json (Bild: soulsteal_badge:font/lantern.png). */
 	public static final String GLYPH = "";
@@ -35,6 +36,7 @@ public final class SoulBadge implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		SoulConfig.get();
 		ScheduledExecutorService ex = Executors.newSingleThreadScheduledExecutor(r -> {
 			Thread t = new Thread(r, "SoulSteal-Badge");
 			t.setDaemon(true);
@@ -45,10 +47,22 @@ public final class SoulBadge implements ClientModInitializer {
 
 	/** Spielt diese UUID mit dem SoulSteal Client? Man selbst immer. */
 	public static boolean isSoulUser(UUID id) {
-		if (id == null) return false;
+		if (id == null || !SoulConfig.get().badge) return false;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc != null && mc.player != null && id.equals(mc.player.getUUID())) return true;
 		return users.contains(id);
+	}
+
+	public static int onlineCount() {
+		Minecraft mc = Minecraft.getInstance();
+		Set<UUID> all = new HashSet<>(users);
+		if (mc != null && mc.player != null) all.add(mc.player.getUUID());
+		return all.size();
+	}
+
+	public static String version() {
+		return FabricLoader.getInstance().getModContainer("soulsteal_badge")
+				.map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("?");
 	}
 
 	/** Laterne + Leerzeichen + Name. Die Laterne behält ihre eigenen Farben. */
@@ -82,8 +96,7 @@ public final class SoulBadge implements ClientModInitializer {
 			if (!api.isEmpty()) {
 				Minecraft mc = Minecraft.getInstance();
 				UUID me = mc != null && mc.player != null ? mc.player.getUUID() : null;
-				if (me != null) post(api + "/ping", "{\"uuid\":\"" + me + "\"}");
-				JsonObject live = getJson(api + "/users");
+				JsonObject live = me != null ? postJson(api + "/ping", "{\"uuid\":\"" + me + "\"}") : getJson(api + "/users");
 				if (live != null) addAll(next, live.get("users"));
 			}
 			users = Set.copyOf(next);
@@ -102,16 +115,19 @@ public final class SoulBadge implements ClientModInitializer {
 	private static JsonObject getJson(String url) throws Exception {
 		HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(15))
 				.header("User-Agent", "SoulSteal-Badge").GET().build();
-		HttpResponse<String> res = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
-		if (res.statusCode() != 200) return null;
-		JsonElement el = JsonParser.parseString(res.body());
-		return el.isJsonObject() ? el.getAsJsonObject() : null;
+		return parse(HTTP.send(req, HttpResponse.BodyHandlers.ofString()));
 	}
 
-	private static void post(String url, String body) throws Exception {
+	private static JsonObject postJson(String url, String body) throws Exception {
 		HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(15))
 				.header("User-Agent", "SoulSteal-Badge").header("Content-Type", "application/json")
 				.POST(HttpRequest.BodyPublishers.ofString(body)).build();
-		HTTP.send(req, HttpResponse.BodyHandlers.discarding());
+		return parse(HTTP.send(req, HttpResponse.BodyHandlers.ofString()));
+	}
+
+	private static JsonObject parse(HttpResponse<String> res) {
+		if (res.statusCode() != 200) return null;
+		JsonElement el = JsonParser.parseString(res.body());
+		return el.isJsonObject() ? el.getAsJsonObject() : null;
 	}
 }
