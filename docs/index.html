@@ -149,6 +149,15 @@ footer a{color:var(--cy)}
 .log b{display:block;font-size:17px}
 .log span{color:var(--mut);font-size:15px}
 @media(max-width:860px){.upd{grid-template-columns:minmax(0,1fr)}}
+/* In-game menu */
+.menu-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:28px}
+.menu-shot{width:100%;height:auto;display:block;border-radius:18px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 70px rgba(176,38,255,.25)}
+.kbd{display:inline-block;font:700 14px/1 Unbounded,sans-serif;padding:8px 12px;border-radius:10px;background:var(--grad);color:#fff;box-shadow:0 0 24px rgba(176,38,255,.45)}
+.fgroups{display:grid;gap:16px}
+.fgroup h3{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--cy);margin:0 0 8px}
+.fgroup ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.fgroup li{padding:7px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:15px}
+@media(max-width:860px){.menu-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -159,6 +168,7 @@ footer a{color:var(--cy)}
     <div class="links">
       <a href="#features">Features</a>
       <a href="#bilder">Screenshots</a>
+      <a href="#menu">Menu</a>
       <a href="#updates">Updates</a>
       <a href="#customizer">Customizer</a>
       <a href="#download">Download</a>
@@ -224,13 +234,29 @@ footer a{color:var(--cy)}
   </div>
 </section>
 
+<section class="band" id="menu">
+  <div class="wrap">
+    <h2>The SoulSteal menu – right in your game</h2>
+    <p class="lead">Press <span class="kbd">Right Shift</span> in game and a smooth, glowing mod menu opens. Turn every feature on or off with one click – it works for every SoulSteal player, no setup needed.</p>
+    <div class="menu-grid">
+      <img class="menu-shot" src="menu.jpg" alt="SoulSteal in-game mod menu with feature cards and toggles" loading="lazy" width="1920" height="1080">
+      <div class="fgroups">
+        <div class="fgroup"><h3>Graphics</h3><ul><li>Fullbright</li><li>No Weather</li><li>No Fire Overlay</li><li>Soul Lantern badge</li></ul></div>
+        <div class="fgroup"><h3>PvP</h3><ul><li>Zoom (hold C)</li><li>Auto Sprint</li><li>No Hurt Cam</li></ul></div>
+        <div class="fgroup"><h3>HUD</h3><ul><li>FPS</li><li>Coordinates</li><li>Direction</li><li>Clock</li><li>Ping</li><li>Speed</li><li>RAM</li><li>Armor</li><li>Keystrokes</li></ul></div>
+        <p style="color:var(--mut);margin:0">Plus a list of all your installed mods with search, 4 color themes and a live counter of SoulSteal players online.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band" id="updates">
   <div class="wrap upd">
     <div>
       <h2>What's new</h2>
       <p class="lead">SoulSteal updates itself – every player gets new versions automatically on the next launch.</p>
       <ul class="log">
-        <li><span class="ver">NEW</span><div><b>SoulSteal menu in game</b><span>Press Right Shift in game: a glowing mod menu with Fullbright, Zoom (C), Auto Sprint, No Weather, No Fire Overlay, armor HUD, FPS, coordinates, keystrokes and more.</span></div></li>
+        <li><span class="ver">NEW</span><div><b>SoulSteal menu in game</b><span>Press Right Shift: a smooth menu in the launcher look with 16 features – Fullbright, Zoom (C), Auto Sprint, No Weather, No Fire Overlay, armor HUD, keystrokes and more. Available for every player automatically.</span></div></li>
         <li><span class="ver">NEW</span><div><b>Soul lantern next to your name</b><span>In game, a glowing soul lantern shows up next to your name above your head and in the tab list – so everyone knows you play SoulSteal.</span></div></li>
         <li><span class="ver">NEW</span><div><b>Veleyos Customizer for everyone</b><span>Version 3.11.1 is now built into the 26.2 and 26.3 profiles. Press J in game.</span></div></li>
         <li><span class="ver">1.6</span><div><b>The Soul Realm redesign</b><span>A brand new home screen with your own skin standing on a glowing soul pedestal, a moving neon grid, profile cards to switch in one click, and smoother animations everywhere.</span></div></li>
@@ -295,6 +321,7 @@ footer a{color:var(--cy)}
       <details><summary>Can I use my own mods?</summary><p>Yes. Drop .jar files into your profile's mods folder or find them in the client under Browse. Your own mods stay put through updates.</p></details>
       <details><summary>Which modpacks work?</summary><p>Every Fabric modpack on Modrinth. Installing one automatically creates its own profile with a picture.</p></details>
       <details><summary>How do I get the Veleyos Customizer?</summary><p>It's already in! Version 3.11.1 comes with the SoulSteal 26.2 and 26.3 profiles and installs automatically. Press J in game to open it. News drops first on Discord.</p></details>
+      <details><summary>How do I open the SoulSteal menu?</summary><p>Press Right Shift while you are in a world or on a server. Press it again (or Esc) to close it. Your settings are saved automatically.</p></details>
       <details><summary>Is SoulSteal available for Mac or Linux?</summary><p>Windows only for now.</p></details>
     </div>
   </div>
@@ -330,6 +357,7 @@ footer a{color:var(--cy)}
     ['Skins & capes', 'Skin collection with preview. Applying sets your real Minecraft skin. Equip and remove official capes.', '<path d="M14 6h12l-1.5 7L29 34H11l4.5-21z"/><path d="M16 6c0 3 1.8 4.5 4 4.5S24 9 24 6"/>'],
     ['Profile page', 'Upload your own profile picture, real mod icons, playtime, storage, worlds, screenshots and logs at a glance.', '<path d="M7 31V19M15 31V11M23 31v-8M31 31V7"/>'],
     ['Auto updates', 'New versions and new mods reach every player automatically.', '<path d="M31 20a11 11 0 1 1-3.2-7.8M31 8v6h-6"/>'],
+    ['In-game mod menu', 'Press Right Shift in game: 16 features like Fullbright, Zoom, Auto Sprint and a smooth HUD – all with one click.', '<rect x="6" y="8" width="28" height="24" rx="5"/><path d="M12 15h8M12 21h12M12 27h6"/><circle cx="28" cy="15" r="2.5"/>'],
     ['Discord status', 'Your friends see on Discord that you\'re playing SoulSteal – with profile and version. Can be turned off in settings.', '<path d="M10 12c6-3 14-3 20 0l3 15c-3 3-7 4-7 4l-2-3M14 28l-2 3s-4-1-7-4l3-15"/><circle cx="16" cy="21" r="2"/><circle cx="24" cy="21" r="2"/>'],
     ['English & Deutsch', 'Switch language in settings. The client sets up Java and Fabric by itself.', '<circle cx="20" cy="20" r="13"/><path d="M7 20h26M20 7c4 4 5 9 5 13s-1 9-5 13c-4-4-5-9-5-13s1-9 5-13z"/>']
   ];
