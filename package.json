@@ -1,7 +1,7 @@
 {
   "name": "soulsteal-client",
   "productName": "SoulSteal Client",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "SoulSteal Client \u2013 Minecraft Launcher mit Mods, Microsoft-Login und Auto-Updates",
   "main": "src/main.js",
   "author": "Ve4leyo_",
