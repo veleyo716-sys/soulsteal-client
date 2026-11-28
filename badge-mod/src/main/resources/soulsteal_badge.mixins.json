@@ -7,7 +7,13 @@
     "PlayerMixin",
     "PlayerTabOverlayMixin",
     "KeyboardHandlerMixin",
-    "HudMixin"
+    "HudMixin",
+    "MinecraftMixin",
+    "LightmapMixin",
+    "CameraMixin",
+    "LevelMixin",
+    "ScreenEffectRendererMixin",
+    "GameRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 0

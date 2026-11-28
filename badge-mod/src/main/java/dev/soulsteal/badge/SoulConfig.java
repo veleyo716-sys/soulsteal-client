@@ -9,6 +9,7 @@ import java.nio.file.Path;
 
 /** Einstellungen vom SoulSteal-Menü (config/soulsteal.json). */
 public final class SoulConfig {
+	// Anzeigen
 	public boolean badge = true;
 	public boolean fps = true;
 	public boolean coords = true;
@@ -16,9 +17,20 @@ public final class SoulConfig {
 	public boolean clock = false;
 	public boolean ping = false;
 	public boolean keystrokes = false;
+	public boolean armor = false;
+	public boolean speed = false;
+	public boolean memory = false;
+	// Grafik
+	public boolean fullbright = false;
+	public boolean noWeather = false;
+	public boolean noFire = false;
+	// PvP & Bewegung
+	public boolean zoom = true;
+	public boolean autoSprint = false;
+	public boolean noHurtCam = false;
 	/** 0 = links, 1 = rechts */
 	public int hudSide = 0;
-	/** 0 = Seele (cyan), 1 = Blut (rot), 2 = Geist (lila) */
+	/** 0 = Seele (cyan), 1 = Blut (rot), 2 = Geist (lila), 3 = Gold */
 	public int accent = 0;
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -51,9 +63,20 @@ public final class SoulConfig {
 
 	public int accentColor() {
 		return switch (accent) {
-			case 1 -> 0xFFFF1F4B;
-			case 2 -> 0xFFB026FF;
+			case 1 -> 0xFFFF2D5A;
+			case 2 -> 0xFFB44DFF;
+			case 3 -> 0xFFFFC23D;
 			default -> 0xFF40E0FF;
+		};
+	}
+
+	/** Zweite Farbe für Verläufe. */
+	public int accentColor2() {
+		return switch (accent) {
+			case 1 -> 0xFFB026FF;
+			case 2 -> 0xFFFF1F4B;
+			case 3 -> 0xFFFF6A00;
+			default -> 0xFFB026FF;
 		};
 	}
 
@@ -61,6 +84,7 @@ public final class SoulConfig {
 		return switch (accent) {
 			case 1 -> "Blut";
 			case 2 -> "Geist";
+			case 3 -> "Gold";
 			default -> "Seele";
 		};
 	}
