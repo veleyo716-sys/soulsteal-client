@@ -28,6 +28,11 @@ function showApp(st) {
   const head = $('#player-head');
   head.onerror = () => { head.onerror = null; head.src = 'lantern.png'; };
   head.src = `https://mc-heads.net/avatar/${st.profile.uuid}/64`;
+  $('#hello-name').textContent = st.profile.name;
+  const body = $('#player-body');
+  body.classList.remove('gone');
+  body.onerror = () => { body.onerror = () => body.classList.add('gone'); body.src = `https://mc-heads.net/body/MHF_Steve/right`; };
+  body.src = `https://mc-heads.net/body/${st.profile.uuid}/right`;
   const rank = $('#player-rank');
   rank.className = 'rank' + (st.owner ? ' owner' : st.staff ? ' staff' : '');
   rank.textContent = st.owner ? 'OWNER' : st.staff ? 'STAFF' : 'PLAYER';
@@ -64,8 +69,28 @@ function renderProfiles() {
   sel.value = currentProfile().id;
   sel.onchange = async () => {
     state.settings = await soul.setSettings({ profile: sel.value });
-    renderMods(); renderStats();
+    renderMods(); renderStats(); renderHome();
   };
+  renderHome();
+}
+
+// ---------- Startseite: Profil-Karten ----------
+function profIcon(p) { return p.icon ? `<img src="${esc(p.icon)}" alt="" />` : p.custom ? esc(p.name[0].toUpperCase()) : LANTERN; }
+function renderHome() {
+  const p = currentProfile(); if (!p) return;
+  $('#home-profile').textContent = p.name;
+  const kind = p.base === 'modpack' ? 'Modpack' : p.custom ? 'Eigenes Profil' : 'SoulSteal';
+  $('#home-chips').innerHTML = [`Minecraft ${p.gameVersion}`, 'Fabric', kind].map(c => `<span>${esc(c)}</span>`).join('');
+  $('#pick-row').innerHTML = state.profiles.map(x => `
+    <button class="pick-card ${x.id === p.id ? 'active' : ''}" data-id="${esc(x.id)}">
+      <div class="pick-ico">${profIcon(x)}</div>
+      <div class="pick-txt"><b>${esc(x.name)}</b><span>${esc(x.gameVersion)} · ${x.base === 'modpack' ? 'Modpack' : x.custom ? 'Eigenes' : 'SoulSteal'}</span></div>
+    </button>`).join('') + `<button class="pick-card add" id="pick-add"><div class="pick-ico">+</div><div class="pick-txt"><b>Neues Profil</b><span>Erstellen</span></div></button>`;
+  $$('#pick-row .pick-card[data-id]').forEach(c => c.onclick = () => {
+    if (c.dataset.id === state.settings.profile) return;
+    const sel = $('#profile'); sel.value = c.dataset.id; sel.onchange();
+  });
+  $('#pick-add').onclick = () => { goView('profiles'); $('#btn-new-profile').click(); };
 }
 
 // echte Anzahl aktiver Mods im Profil-Ordner (null = Ordner noch leer)
@@ -125,7 +150,7 @@ function renderNews() {
       <time>${esc(x.date)}</time><span class="tag">${esc(x.tag || 'NEWS')}</span>
       <h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>
     </article>`).join('') || '<p class="muted">Noch keine News.</p>';
-  $('#news-strip').innerHTML = n.slice(0, 2).map(x => `
+  $('#news-strip').innerHTML = n.slice(0, 1).map(x => `
     <div class="news-mini"><span class="tag">${esc(x.tag || 'NEWS')}</span><b>${esc(x.title)}</b><p>${esc(x.text)}</p></div>`).join('');
 }
 
@@ -167,6 +192,7 @@ function browseLoad() { if (window.refreshBrowser) window.refreshBrowser(); }
 // ---------- Profile ----------
 const LANTERN = '<svg viewBox="0 0 64 64"><use href="#soul-logo"/></svg>';
 function goView(v) { document.querySelector(`.nav[data-view="${v}"]`).click(); }
+$('#pick-all').onclick = () => goView('profiles');
 
 function applyProfiles(r) {
   state.profiles = r.profiles; state.settings = r.settings;
@@ -188,7 +214,7 @@ function renderProfileList() {
       <div class="pactions">
         <button class="btn-grad" data-act="play">▶ Spielen</button>
         <button class="btn-ghost" data-act="mods">Mods</button>
-        ${p.custom ? '<button class="btn-ghost btn-danger" data-act="del">Löschen</button>' : ''}
+        ${p.custom ? '<button class="btn-ghost btn-danger" data-act="del" title="Profil löschen">🗑</button>' : ''}
       </div>
     </div>`;
   }).join('');
@@ -208,7 +234,7 @@ function renderProfileList() {
     const del = card.querySelector('[data-act="del"]');
     if (del) del.onclick = async e => {
       e.stopPropagation();
-      if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = 'Sicher?'; setTimeout(() => { del.dataset.confirm = ''; del.textContent = 'Löschen'; }, 3000); return; }
+      if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = 'Sicher?'; setTimeout(() => { del.dataset.confirm = ''; del.textContent = '🗑'; }, 3000); return; }
       applyProfiles(await soul.profileDelete(id));
       toast('Profil gelöscht');
     };

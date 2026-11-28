@@ -1,6 +1,8 @@
 // SoulSteal Client – Übersetzungen (Deutsch ist die Grundsprache)
 (() => {
   const EN = {
+    'Willkommen zurück,': 'Welcome back,', 'Deine Profile': 'Your profiles', 'Alle anzeigen →': 'View all →',
+    'Neues Profil': 'New profile', 'Erstellen': 'Create', 'Eigenes Profil': 'Custom profile', 'Profil löschen': 'Delete profile',
     'Mit Microsoft anmelden': 'Sign in with Microsoft',
     'Du brauchst ein Microsoft-Konto mit Minecraft Java Edition.': 'You need a Microsoft account that owns Minecraft Java Edition.',
     'Profil': 'Profile', 'SPIELEN': 'PLAY', 'LÄUFT': 'RUNNING', 'LÄDT…': 'LOADING…', 'Bereit': 'Ready',

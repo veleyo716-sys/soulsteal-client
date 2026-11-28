@@ -83,33 +83,47 @@
 
     <!-- PLAY -->
     <section class="view active" id="view-play">
-      <div class="hero">
-        <svg class="logo-hero" viewBox="0 0 64 64"><use href="#soul-logo"/></svg>
-        <h1 class="glitch big" data-text="SOULSTEAL">SOULSTEAL</h1>
-        <p class="tagline">Steal their souls. Not your FPS.</p>
-      </div>
+      <div class="realm" aria-hidden="true"><div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div><div class="floor"></div></div>
 
-      <div class="play-bar">
-        <div class="profile-select">
-          <label>Profil</label>
-          <select id="profile"></select>
+      <div class="home">
+        <div class="home-left">
+          <div class="brandline"><svg viewBox="0 0 64 64"><use href="#soul-logo"/></svg><span>SOULSTEAL</span><i>CLIENT</i></div>
+          <p class="hello">Willkommen zurück, <b id="hello-name">Spieler</b></p>
+          <h1 class="home-title" id="home-profile">–</h1>
+          <div class="home-chips" id="home-chips"></div>
+
+          <div class="play-bar">
+            <div class="profile-select hidden"><label>Profil</label><select id="profile"></select></div>
+            <button id="btn-play" class="btn-play">
+              <span class="play-glow"></span>
+              <svg class="play-ico" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>
+              <span class="play-text">SPIELEN</span>
+            </button>
+            <div class="stats">
+              <div><b id="stat-mods">0</b><span>Mods</span></div>
+              <div><b id="stat-ram">4 GB</b><span>RAM</span></div>
+            </div>
+          </div>
+
+          <div class="progress-wrap hidden" id="progress-wrap">
+            <div class="progress"><div class="bar" id="progress-bar"></div></div>
+            <p id="progress-text">Bereit</p>
+          </div>
         </div>
-        <button id="btn-play" class="btn-play">
-          <span class="play-glow"></span>
-          <span class="play-text">SPIELEN</span>
-        </button>
-        <div class="stats">
-          <div><b id="stat-mods">0</b><span>Mods</span></div>
-          <div><b id="stat-ram">4 GB</b><span>RAM</span></div>
+
+        <div class="home-right">
+          <div class="pedestal"><div class="soulfire"></div><div class="ring r1"></div><div class="ring r2"></div></div>
+          <img id="player-body" class="player-body" alt="" />
         </div>
       </div>
 
-      <div class="progress-wrap hidden" id="progress-wrap">
-        <div class="progress"><div class="bar" id="progress-bar"></div></div>
-        <p id="progress-text">Bereit</p>
+      <div class="home-bottom">
+        <div class="pick">
+          <div class="pick-head"><span>Deine Profile</span><button class="link" id="pick-all">Alle anzeigen →</button></div>
+          <div class="pick-row" id="pick-row"></div>
+        </div>
+        <div class="news-strip" id="news-strip"></div>
       </div>
-
-      <div class="news-strip" id="news-strip"></div>
     </section>
 
     <!-- PROFILE -->

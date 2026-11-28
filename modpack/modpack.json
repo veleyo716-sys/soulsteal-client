@@ -3,6 +3,12 @@
   "minLauncherVersion": "1.0.0",
   "news": [
     {
+      "title": "SoulSteal 1.6 ist da",
+      "text": "Komplett neues Design, dein Skin auf der Startseite, Profil-Karten und echte Mod-Icons.",
+      "date": "2026-11-28",
+      "tag": "UPDATE"
+    },
+    {
       "title": "Willkommen bei SoulSteal",
       "text": "Der krasseste Client ist live. Viel Spaß beim Seelen-Klauen!",
       "date": "2026-11-19",
@@ -18,34 +24,153 @@
       "fabricLoader": "latest",
       "recommendedRamGB": 4,
       "mods": [
-        { "slug": "fabric-api", "name": "Fabric API", "category": "Core", "required": true },
-        { "slug": "sodium", "name": "Sodium", "category": "Performance", "required": true },
-        { "slug": "lithium", "name": "Lithium", "category": "Performance" },
-        { "slug": "ferrite-core", "name": "FerriteCore", "category": "Performance" },
-        { "slug": "immediatelyfast", "name": "ImmediatelyFast", "category": "Performance" },
-        { "slug": "entityculling", "name": "Entity Culling", "category": "Performance" },
-        { "slug": "dynamic-fps", "name": "Dynamic FPS", "category": "Performance" },
-        { "slug": "sodium-extra", "name": "Sodium Extra", "category": "Performance" },
-        { "slug": "iris", "name": "Iris Shaders", "category": "Grafik" },
-        { "slug": "continuity", "name": "Continuity (Connected Textures)", "category": "Grafik" },
-        { "slug": "lambdynamiclights", "name": "Dynamic Lights", "category": "Grafik" },
-        { "slug": "3dskinlayers", "name": "3D Skin Layers", "category": "Grafik" },
-        { "slug": "notenoughanimations", "name": "Not Enough Animations", "category": "Grafik" },
-        { "slug": "wavey-capes", "name": "Wavey Capes", "category": "Grafik" },
-        { "slug": "falling-leaves", "name": "Falling Leaves", "category": "Grafik", "default": false },
-        { "slug": "zoomify", "name": "Zoomify", "category": "PvP & QoL" },
-        { "slug": "appleskin", "name": "AppleSkin", "category": "PvP & QoL" },
-        { "slug": "betterf3", "name": "BetterF3", "category": "PvP & QoL" },
-        { "slug": "mouse-tweaks", "name": "Mouse Tweaks", "category": "PvP & QoL" },
-        { "slug": "shulkerboxtooltip", "name": "Shulker Box Tooltip", "category": "PvP & QoL" },
-        { "slug": "status-effect-bars", "name": "Status Effect Bars", "category": "PvP & QoL" },
-        { "slug": "freelook", "name": "Freelook", "category": "PvP & QoL" },
-        { "slug": "chat-heads", "name": "Chat Heads", "category": "PvP & QoL" },
-        { "slug": "no-chat-reports", "name": "No Chat Reports", "category": "PvP & QoL" },
-        { "slug": "xaeros-minimap", "name": "Xaero's Minimap", "category": "Karten", "default": false },
-        { "slug": "xaeros-world-map", "name": "Xaero's World Map", "category": "Karten", "default": false },
-        { "slug": "replaymod", "name": "Replay Mod", "category": "Content", "default": false },
-        { "slug": "modmenu", "name": "Mod Menu", "category": "Core", "required": true }
+        {
+          "slug": "fabric-api",
+          "name": "Fabric API",
+          "category": "Core",
+          "required": true
+        },
+        {
+          "slug": "sodium",
+          "name": "Sodium",
+          "category": "Performance",
+          "required": true
+        },
+        {
+          "slug": "lithium",
+          "name": "Lithium",
+          "category": "Performance"
+        },
+        {
+          "slug": "ferrite-core",
+          "name": "FerriteCore",
+          "category": "Performance"
+        },
+        {
+          "slug": "immediatelyfast",
+          "name": "ImmediatelyFast",
+          "category": "Performance"
+        },
+        {
+          "slug": "entityculling",
+          "name": "Entity Culling",
+          "category": "Performance"
+        },
+        {
+          "slug": "dynamic-fps",
+          "name": "Dynamic FPS",
+          "category": "Performance"
+        },
+        {
+          "slug": "sodium-extra",
+          "name": "Sodium Extra",
+          "category": "Performance"
+        },
+        {
+          "slug": "iris",
+          "name": "Iris Shaders",
+          "category": "Grafik"
+        },
+        {
+          "slug": "continuity",
+          "name": "Continuity (Connected Textures)",
+          "category": "Grafik"
+        },
+        {
+          "slug": "lambdynamiclights",
+          "name": "Dynamic Lights",
+          "category": "Grafik"
+        },
+        {
+          "slug": "3dskinlayers",
+          "name": "3D Skin Layers",
+          "category": "Grafik"
+        },
+        {
+          "slug": "notenoughanimations",
+          "name": "Not Enough Animations",
+          "category": "Grafik"
+        },
+        {
+          "slug": "wavey-capes",
+          "name": "Wavey Capes",
+          "category": "Grafik"
+        },
+        {
+          "slug": "falling-leaves",
+          "name": "Falling Leaves",
+          "category": "Grafik",
+          "default": false
+        },
+        {
+          "slug": "zoomify",
+          "name": "Zoomify",
+          "category": "PvP & QoL"
+        },
+        {
+          "slug": "appleskin",
+          "name": "AppleSkin",
+          "category": "PvP & QoL"
+        },
+        {
+          "slug": "betterf3",
+          "name": "BetterF3",
+          "category": "PvP & QoL"
+        },
+        {
+          "slug": "mouse-tweaks",
+          "name": "Mouse Tweaks",
+          "category": "PvP & QoL"
+        },
+        {
+          "slug": "shulkerboxtooltip",
+          "name": "Shulker Box Tooltip",
+          "category": "PvP & QoL"
+        },
+        {
+          "slug": "status-effect-bars",
+          "name": "Status Effect Bars",
+          "category": "PvP & QoL"
+        },
+        {
+          "slug": "freelook",
+          "name": "Freelook",
+          "category": "PvP & QoL"
+        },
+        {
+          "slug": "chat-heads",
+          "name": "Chat Heads",
+          "category": "PvP & QoL"
+        },
+        {
+          "slug": "no-chat-reports",
+          "name": "No Chat Reports",
+          "category": "PvP & QoL"
+        },
+        {
+          "slug": "xaeros-minimap",
+          "name": "Xaero's Minimap",
+          "category": "Karten",
+          "default": false
+        },
+        {
+          "slug": "xaeros-world-map",
+          "name": "Xaero's World Map",
+          "category": "Karten",
+          "default": false
+        },
+        {
+          "slug": "replaymod",
+          "name": "Replay Mod",
+          "category": "Content",
+          "default": false
+        },
+        {
+          "slug": "modmenu",
+          "name": "Mod Menu",
+          "category": "Core",
+          "required": true
+        }
       ],
       "extraMods": [
         {

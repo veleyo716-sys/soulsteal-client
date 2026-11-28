@@ -138,6 +138,17 @@ footer a{color:var(--cy)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 @media(max-width:860px){.hero-top{grid-template-columns:auto minmax(0,1fr)}.cta{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.cust-grid{grid-template-columns:minmax(0,1fr)}.links{display:none}}
 @media(max-width:600px){.hero-top{grid-template-columns:minmax(0,1fr)}.lantern{width:72px}.cta .btn{flex:1 1 100%;justify-content:center}.jgrid{grid-template-columns:repeat(2,minmax(0,1fr))}nav .btn{display:none}}
+/* Updates */
+.upd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center}
+.upd-shot{border-radius:18px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(176,38,255,.18);width:100%;height:auto;display:block}
+.log{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:14px}
+.log li{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;padding:16px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.log li:first-child{border-color:rgba(64,224,255,.5);box-shadow:0 0 30px rgba(64,224,255,.12)}
+.ver{font:700 13px/1 Unbounded,sans-serif;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid var(--line);white-space:nowrap}
+.log li:first-child .ver{background:var(--grad);border:0;color:#fff}
+.log b{display:block;font-size:17px}
+.log span{color:var(--mut);font-size:15px}
+@media(max-width:860px){.upd{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -148,6 +159,7 @@ footer a{color:var(--cy)}
     <div class="links">
       <a href="#features">Features</a>
       <a href="#bilder">Screenshots</a>
+      <a href="#updates">Updates</a>
       <a href="#customizer">Customizer</a>
       <a href="#download">Download</a>
       <a href="#faq">FAQ</a>
@@ -209,6 +221,22 @@ footer a{color:var(--cy)}
       <figure><img src="browse.jpg" alt="Browse" loading="lazy"><figcaption><b>Browse</b> · Modpacks, mods, resource packs and shaders from Modrinth</figcaption></figure>
       <figure><img src="skins.jpg" alt="Skins" loading="lazy"><figcaption><b>Skins</b> · Your collection with preview, apply in one click</figcaption></figure>
     </div>
+  </div>
+</section>
+
+<section class="band" id="updates">
+  <div class="wrap upd">
+    <div>
+      <h2>What's new</h2>
+      <p class="lead">SoulSteal updates itself – every player gets new versions automatically on the next launch.</p>
+      <ul class="log">
+        <li><span class="ver">1.6</span><div><b>The Soul Realm redesign</b><span>A brand new home screen with your own skin standing on a glowing soul pedestal, a moving neon grid, profile cards to switch in one click, and smoother animations everywhere.</span></div></li>
+        <li><span class="ver">1.5.3</span><div><b>Real mod counter</b><span>Profiles show exactly how many mods are turned on.</span></div></li>
+        <li><span class="ver">1.5.2</span><div><b>Your own profile pictures &amp; real mod icons</b><span>Pick any image for a profile. Mods show their real icon, name and version.</span></div></li>
+        <li><span class="ver">1.5.1</span><div><b>New profile page</b><span>Soul ring, play orb and tabs for mods, resource packs, shaders, worlds, screenshots and logs.</span></div></li>
+      </ul>
+    </div>
+    <img class="upd-shot" src="profiles.jpg" alt="SoulSteal 1.6 profile cards" loading="lazy" width="1920" height="1140">
   </div>
 </section>
 
