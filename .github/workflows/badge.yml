@@ -1,0 +1,48 @@
+name: SoulSteal Badge Mod
+
+on:
+  push:
+    branches: [main]
+    paths: ['badge-mod/**', '.github/workflows/badge.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Fabric-Vorlage holen (Gradle + Versionen fuer 26.2)
+        run: |
+          git clone --depth 1 -b 26.2 https://github.com/FabricMC/fabric-example-mod tmpl \
+            || git clone --depth 1 -b 26.3 https://github.com/FabricMC/fabric-example-mod tmpl
+          cp -r tmpl/gradlew tmpl/gradle tmpl/settings.gradle badge-mod/
+          cp tmpl/gradle.properties badge-mod/gradle.properties
+          printf '\nmod_version=%s\nmaven_group=dev.soulsteal\n' "$(cat badge-mod/VERSION)" >> badge-mod/gradle.properties
+          chmod +x badge-mod/gradlew
+          cat badge-mod/gradle.properties
+
+      - name: Mod bauen
+        working-directory: badge-mod
+        run: ./gradlew build --no-daemon --stacktrace
+
+      - name: Als Download bereitstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cat badge-mod/VERSION)
+          JAR="badge-mod/build/libs/soulsteal-badge-$V.jar"
+          ls -la badge-mod/build/libs
+          unzip -l "$JAR"
+          gh release view badge >/dev/null 2>&1 || gh release create badge --prerelease --title "SoulSteal Badge (Mod)" \
+            --notes "Seelen-Laterne neben dem Namen. Wird vom SoulSteal Client automatisch installiert."
+          gh release upload badge "$JAR" --clobber
+          sha1sum "$JAR"

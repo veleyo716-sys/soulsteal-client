@@ -3,3 +3,5 @@ dist/
 *.log
 config/secrets.json
 .tmp/
+badge-mod/build/
+badge-mod/.gradle/

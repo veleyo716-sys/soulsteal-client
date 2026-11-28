@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "soulsteal_badge",
+  "version": "${version}",
+  "name": "SoulSteal Badge",
+  "description": "Zeigt eine Seelen-Laterne neben den Namen von SoulSteal-Spielern.",
+  "authors": ["Ve4leyo_"],
+  "contact": { "homepage": "https://veleyo716-sys.github.io/soulsteal-client" },
+  "license": "MIT",
+  "icon": "assets/soulsteal_badge/icon.png",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.soulsteal.badge.SoulBadge"] },
+  "mixins": ["soulsteal_badge.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": ["~26.2", "~26.3"],
+    "java": ">=25"
+  }
+}

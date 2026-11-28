@@ -168,7 +168,7 @@ async function resolveMods(mods, gameVersion, progress) {
   return { files: [...result.values()], missing };
 }
 
-async function syncMods(gameDir, profile, toggles, progress) {
+async function syncMods(gameDir, profile, toggles, progress, globalMods = []) {
   const modsDir = path.join(gameDir, 'mods');
   fs.mkdirSync(modsDir, { recursive: true });
   const managedFile = path.join(modsDir, '.soulsteal-managed.json');
@@ -182,7 +182,16 @@ async function syncMods(gameDir, profile, toggles, progress) {
     if (on && extra.url) files.push({ name: extra.name, url: extra.url, filename: extra.file, sha1: extra.sha1 });
   }
 
-  const wanted = new Set(files.map(f => f.filename));
+  // SoulSteal-Mods für jedes Profil (z. B. Laterne neben dem Namen). Fehler hier stoppen den Start nie.
+  const optional = [];
+  for (const g of globalMods || []) {
+    if (!g.url || !g.file) continue;
+    if (Array.isArray(g.versions) && !g.versions.some(v => profile.gameVersion === v || profile.gameVersion.startsWith(v + '.'))) continue;
+    if (toggles['global:' + g.file] === false) continue;
+    optional.push({ name: g.name, url: g.url, filename: g.file, sha1: g.sha1 });
+  }
+
+  const wanted = new Set([...files, ...optional].map(f => f.filename));
   // Alte, vom Client verwaltete Mods entfernen (eigene Mods des Spielers bleiben!)
   for (const f of oldManaged) {
     if (!wanted.has(f)) { try { fs.unlinkSync(path.join(modsDir, f)); } catch {} }
@@ -193,6 +202,10 @@ async function syncMods(gameDir, profile, toggles, progress) {
     i++;
     progress({ stage: `Mods laden ${i}/${files.length}: ${f.name}`, percent: 40 + Math.round((i / files.length) * 40) });
     await download(f.url, path.join(modsDir, f.filename), f.sha1);
+  }
+  for (const f of optional) {
+    try { await download(f.url, path.join(modsDir, f.filename), f.sha1); }
+    catch (e) { wanted.delete(f.filename); console.warn('Optionale Mod fehlt:', f.name, e.message); }
   }
   fs.writeFileSync(managedFile, JSON.stringify([...wanted], null, 2));
   return { count: files.length, missing };

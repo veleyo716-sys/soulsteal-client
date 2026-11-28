@@ -323,7 +323,7 @@ ipcMain.handle('game:launch', async () => {
     progress({ stage: 'Installiere Fabric…', percent: 18 });
     const fabricId = await inst.ensureFabric(SHARED, profile.gameVersion, profile.fabricLoader);
 
-    const mods = await inst.syncMods(gameDir, profile, settings.toggles, progress);
+    const mods = await inst.syncMods(gameDir, profile, settings.toggles, progress, pack.globalMods);
     if (mods.missing.length) send('log', `[SoulSteal] Noch nicht für ${profile.gameVersion} verfügbar: ${mods.missing.join(', ')}`);
     await inst.syncResourcePacks(gameDir, profile, progress);
 

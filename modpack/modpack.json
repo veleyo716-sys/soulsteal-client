@@ -3,6 +3,12 @@
   "minLauncherVersion": "1.0.0",
   "news": [
     {
+      "title": "Veleyos Customizer für alle!",
+      "text": "Version 3.11.1 ist jetzt in den 26.2- und 26.3-Profilen drin. Drück im Spiel J.",
+      "date": "2026-11-28",
+      "tag": "EXKLUSIV"
+    },
+    {
       "title": "SoulSteal 1.6 ist da",
       "text": "Komplett neues Design, dein Skin auf der Startseite, Profil-Karten und echte Mod-Icons.",
       "date": "2026-11-28",
@@ -176,8 +182,10 @@
         {
           "name": "Veleyos Customizer",
           "category": "SoulSteal Exklusiv",
-          "url": "",
-          "file": "veleyos-customizer.jar",
+          "version": "3.11.1",
+          "url": "https://raw.githubusercontent.com/veleyo716-sys/soulsteal-client/main/mods/veleyos-customizer-26.2-3.11.1.jar",
+          "file": "veleyos-customizer-26.2-3.11.1.jar",
+          "sha1": "035e17e87c006cabf7ef140d516b4f7e3b69e1a5",
           "default": true
         }
       ],
@@ -196,7 +204,29 @@
       "loader": "fabric",
       "fabricLoader": "latest",
       "recommendedRamGB": 4,
-      "inheritMods": "soulsteal-26.2"
+      "inheritMods": "soulsteal-26.2",
+      "extraMods": [
+        {
+          "name": "Veleyos Customizer",
+          "category": "SoulSteal Exklusiv",
+          "version": "3.11.1",
+          "url": "https://raw.githubusercontent.com/veleyo716-sys/soulsteal-client/main/mods/veleyos-customizer-26.3-3.11.1.jar",
+          "file": "veleyos-customizer-26.3-3.11.1.jar",
+          "sha1": "ae286315b184cad4755b29716205c642bf10b5eb",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "globalMods": [
+    {
+      "name": "SoulSteal Badge",
+      "file": "soulsteal-badge-1.0.0.jar",
+      "versions": [
+        "26.2",
+        "26.3"
+      ],
+      "url": "https://github.com/veleyo716-sys/soulsteal-client/releases/download/badge/soulsteal-badge-1.0.0.jar"
     }
   ]
 }

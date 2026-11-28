@@ -121,7 +121,7 @@ function modCardsHtml(p, q) {
         <div class="mod-icon">${esc(m.name[0])}</div>
         <div class="mod-info">
           <b>${esc(m.name)}</b>
-          <span>${m.required ? 'Pflicht' : m.unavailable ? 'Kommt bald' : m.exclusive ? 'SoulSteal Exklusiv' : 'Modrinth'}</span>
+          <span>${m.required ? 'Pflicht' : m.unavailable ? 'Kommt bald' : m.exclusive ? (m.version ? 'Neueste Version · v' + m.version : 'SoulSteal Exklusiv') : 'Modrinth'}</span>
         </div>
         <input type="checkbox" class="toggle" data-key="${esc(m.key)}"
           ${isOn(m.key, m) && !m.unavailable ? 'checked' : ''} ${m.required || m.unavailable ? 'disabled' : ''} />

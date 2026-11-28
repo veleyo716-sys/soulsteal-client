@@ -87,6 +87,7 @@
     'Das ist kein Minecraft-Skin (muss 64×64 oder 64×32 Pixel groß sein).': "That's not a Minecraft skin (must be 64×64 or 64×32 pixels)."
   };
   const RULES = [
+    [/^Neueste Version · v(.+)$/, 'Latest version · v$1'],
     [/^Willkommen, (.+)!$/, 'Welcome, $1!'],
     [/^von (.+) · (.+) Mio Downloads$/, 'by $1 · $2M downloads'],
     [/^von (.+) · (.+) Downloads$/, 'by $1 · $2 downloads'],
