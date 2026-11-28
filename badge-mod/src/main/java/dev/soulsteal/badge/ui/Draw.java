@@ -1,6 +1,6 @@
 package dev.soulsteal.badge.ui;
 
-/** Glatte Formen (Kantenglättung) auf einer Canvas. Alle Angaben in GUI-Einheiten. */
+/** Glatte Formen mit wenigen Zeichenbefehlen (vorberechnete Ecken). Angaben in GUI-Einheiten. */
 public final class Draw {
 	private Draw() {
 	}
@@ -17,29 +17,34 @@ public final class Draw {
 		return (Math.round(aa + (ba - aa) * t) << 24) | (Math.round(ar + (br - ar) * t) << 16) | (Math.round(ag + (bg - ag) * t) << 8) | Math.round(ab + (bb - ab) * t);
 	}
 
-	/** Abgerundetes Rechteck, Verlauf von oben (top) nach unten (bottom). */
-	public static void rect(Canvas c, float x1, float y1, float x2, float y2, float radius, int top, int bottom) {
+	private static int[] box(Canvas c, float x1, float y1, float x2, float y2) {
 		float s = c.scale();
-		int X1 = Math.round(x1 * s), Y1 = Math.round(y1 * s), X2 = Math.round(x2 * s), Y2 = Math.round(y2 * s);
-		int w = X2 - X1, h = Y2 - Y1;
-		if (w <= 0 || h <= 0) return;
-		float r = Math.min(radius * s, Math.min(w, h) / 2f);
-		int ri = (int) Math.ceil(r);
-		boolean flat = top == bottom;
-		int band = flat ? Math.max(1, h - 2 * ri) : Math.max(1, h / 24);
-		for (int row = 0; row < h; ) {
-			boolean corner = row < ri || row >= h - ri;
-			int rows = corner ? 1 : Math.min(band, h - ri - row);
-			if (rows <= 0) rows = 1;
-			int col = flat ? top : mix(top, bottom, (row + rows / 2f) / h);
-			float e = 0;
-			if (corner) {
-				float dy = row < ri ? (r - row - 0.5f) : (row - (h - r) + 0.5f);
-				e = r - (float) Math.sqrt(Math.max(0, r * r - dy * dy));
-			}
-			span(c, X1, X2, Y1 + row, Y1 + row + rows, e, col);
-			row += rows;
+		return new int[]{Math.round(x1 * s), Math.round(y1 * s), Math.round(x2 * s), Math.round(y2 * s)};
+	}
+
+	private static int rad(Canvas c, float radius, int w, int h) {
+		return Math.max(0, Math.min(Math.round(radius * c.scale()), Math.min(w, h) / 2));
+	}
+
+	/** Abgerundetes Rechteck, Verlauf von oben nach unten. */
+	public static void rect(Canvas c, float x1, float y1, float x2, float y2, float radius, int top, int bottom) {
+		int[] b = box(c, x1, y1, x2, y2);
+		int X1 = b[0], Y1 = b[1], X2 = b[2], Y2 = b[3], w = X2 - X1, h = Y2 - Y1;
+		if (w <= 0 || h <= 0 || ((top | bottom) >>> 24) == 0) return;
+		int R = rad(c, radius, w, h);
+		if (R <= 0) {
+			c.vgrad(X1, Y1, X2, Y2, top, bottom);
+			return;
 		}
+		int ct = mix(top, bottom, R / 2f / h), cb = mix(top, bottom, 1 - R / 2f / h);
+		int bandT = mix(top, bottom, (float) R / h), bandB = mix(top, bottom, 1 - (float) R / h);
+		c.mask(Masks.FILL, R, 0, 0, X1, Y1, R, R, ct);
+		c.mask(Masks.FILL, R, 0, 1, X2 - R, Y1, R, R, ct);
+		c.mask(Masks.FILL, R, 0, 2, X1, Y2 - R, R, R, cb);
+		c.mask(Masks.FILL, R, 0, 3, X2 - R, Y2 - R, R, R, cb);
+		c.vgrad(X1 + R, Y1, X2 - R, Y1 + R, top, bandT);
+		c.vgrad(X1, Y1 + R, X2, Y2 - R, bandT, bandB);
+		c.vgrad(X1 + R, Y2 - R, X2 - R, Y2, bandB, bottom);
 	}
 
 	public static void rect(Canvas c, float x1, float y1, float x2, float y2, float radius, int color) {
@@ -48,103 +53,77 @@ public final class Draw {
 
 	/** Waagrechter Verlauf (links -> rechts) mit Rundung. */
 	public static void hrect(Canvas c, float x1, float y1, float x2, float y2, float radius, int left, int right) {
-		float s = c.scale();
-		int X1 = Math.round(x1 * s), Y1 = Math.round(y1 * s), X2 = Math.round(x2 * s), Y2 = Math.round(y2 * s);
-		int w = X2 - X1, h = Y2 - Y1;
-		if (w <= 0 || h <= 0) return;
-		float r = Math.min(radius * s, Math.min(w, h) / 2f);
-		int step = Math.max(1, w / 64);
-		for (int col = 0; col < w; ) {
-			boolean edge = col < r + 1 || col >= w - r - 1;
-			int cw = edge ? 1 : Math.max(1, Math.min(step, (int) (w - r - 1) - col));
-			int color = mix(left, right, (col + cw / 2f) / w);
-			float e = 0;
-			if (col < r || col + cw > w - r) {
-				float dx = col < r ? (r - col - 0.5f) : (col + cw - (w - r) - 0.5f);
-				e = r - (float) Math.sqrt(Math.max(0, r * r - dx * dx));
-			}
-			int t = (int) Math.floor(e);
-			float frac = e - t;
-			c.px(X1 + col, Y1 + t + (frac > 0 ? 1 : 0), X1 + col + cw, Y2 - t - (frac > 0 ? 1 : 0), color);
-			if (frac > 0) {
-				int a = alpha(color, 1 - frac);
-				c.px(X1 + col, Y1 + t, X1 + col + cw, Y1 + t + 1, a);
-				c.px(X1 + col, Y2 - t - 1, X1 + col + cw, Y2 - t, a);
-			}
-			col += cw;
+		int[] b = box(c, x1, y1, x2, y2);
+		int X1 = b[0], Y1 = b[1], X2 = b[2], Y2 = b[3], w = X2 - X1, h = Y2 - Y1;
+		if (w <= 0 || h <= 0 || ((left | right) >>> 24) == 0) return;
+		int R = rad(c, radius, w, h);
+		int cl = mix(left, right, R / 2f / w), cr = mix(left, right, 1 - R / 2f / w);
+		if (R > 0) {
+			c.mask(Masks.FILL, R, 0, 0, X1, Y1, R, R, cl);
+			c.mask(Masks.FILL, R, 0, 2, X1, Y2 - R, R, R, cl);
+			c.mask(Masks.FILL, R, 0, 1, X2 - R, Y1, R, R, cr);
+			c.mask(Masks.FILL, R, 0, 3, X2 - R, Y2 - R, R, R, cr);
+			c.px(X1, Y1 + R, X1 + R, Y2 - R, cl);
+			c.px(X2 - R, Y1 + R, X2, Y2 - R, cr);
 		}
-	}
-
-	private static void span(Canvas c, int X1, int X2, int y1, int y2, float e, int col) {
-		int t = (int) Math.floor(e);
-		float frac = e - t;
-		int inner = t + (frac > 0 ? 1 : 0);
-		c.px(X1 + inner, y1, X2 - inner, y2, col);
-		if (frac > 0) {
-			int a = alpha(col, 1 - frac);
-			c.px(X1 + t, y1, X1 + t + 1, y2, a);
-			c.px(X2 - t - 1, y1, X2 - t, y2, a);
+		int mx1 = X1 + R, mx2 = X2 - R, mw = mx2 - mx1;
+		int steps = Math.max(1, Math.min(32, mw / 3));
+		for (int i = 0; i < steps; i++) {
+			int a = mx1 + mw * i / steps, z = mx1 + mw * (i + 1) / steps;
+			c.px(a, Y1, z, Y2, mix(left, right, ((a + z) / 2f - X1) / w));
 		}
 	}
 
 	/** Rahmen (1 Bildschirm-Pixel) mit Rundung. */
 	public static void border(Canvas c, float x1, float y1, float x2, float y2, float radius, int color) {
-		float s = c.scale();
-		int X1 = Math.round(x1 * s), Y1 = Math.round(y1 * s), X2 = Math.round(x2 * s), Y2 = Math.round(y2 * s);
-		int w = X2 - X1, h = Y2 - Y1;
-		if (w <= 2 || h <= 2) return;
-		float r = Math.min(radius * s, Math.min(w, h) / 2f);
-		int ri = (int) Math.ceil(r);
-		c.px(X1 + ri, Y1, X2 - ri, Y1 + 1, color);
-		c.px(X1 + ri, Y2 - 1, X2 - ri, Y2, color);
-		c.px(X1, Y1 + ri, X1 + 1, Y2 - ri, color);
-		c.px(X2 - 1, Y1 + ri, X2, Y2 - ri, color);
-		// Ecken: nur die Pixel auf dem Kreisbogen (schnell + weich)
-		for (int i = 0; i < ri; i++) {
-			float dy = r - i - 0.5f;
-			float outer = (float) Math.sqrt(Math.max(0, (r + 0.5f) * (r + 0.5f) - dy * dy));
-			float inner = (float) Math.sqrt(Math.max(0, (r - 1.5f) * (r - 1.5f) - dy * dy));
-			int jFrom = Math.max(0, (int) Math.floor(r - outer)), jTo = Math.min(ri, (int) Math.ceil(r - inner) + 1);
-			for (int j = jFrom; j < jTo; j++) {
-				float dx = r - j - 0.5f;
-				float d = (float) Math.sqrt(dx * dx + dy * dy);
-				float cov = 1 - Math.abs(d - (r - 0.5f));
-				if (cov <= 0.02f) continue;
-				int col = alpha(color, Math.min(1, cov));
-				c.px(X1 + j, Y1 + i, X1 + j + 1, Y1 + i + 1, col);
-				c.px(X2 - j - 1, Y1 + i, X2 - j, Y1 + i + 1, col);
-				c.px(X1 + j, Y2 - i - 1, X1 + j + 1, Y2 - i, col);
-				c.px(X2 - j - 1, Y2 - i - 1, X2 - j, Y2 - i, col);
-			}
+		int[] b = box(c, x1, y1, x2, y2);
+		int X1 = b[0], Y1 = b[1], X2 = b[2], Y2 = b[3], w = X2 - X1, h = Y2 - Y1;
+		if (w <= 2 || h <= 2 || (color >>> 24) == 0) return;
+		int R = rad(c, radius, w, h);
+		if (R > 0) {
+			c.mask(Masks.RING, R, 0, 0, X1, Y1, R, R, color);
+			c.mask(Masks.RING, R, 0, 1, X2 - R, Y1, R, R, color);
+			c.mask(Masks.RING, R, 0, 2, X1, Y2 - R, R, R, color);
+			c.mask(Masks.RING, R, 0, 3, X2 - R, Y2 - R, R, R, color);
 		}
+		c.px(X1 + R, Y1, X2 - R, Y1 + 1, color);
+		c.px(X1 + R, Y2 - 1, X2 - R, Y2, color);
+		c.px(X1, Y1 + R, X1 + 1, Y2 - R, color);
+		c.px(X2 - 1, Y1 + R, X2, Y2 - R, color);
 	}
 
 	/** Weiches Leuchten außen um eine Fläche. */
 	public static void glow(Canvas c, float x1, float y1, float x2, float y2, float radius, int color, float strength, float size) {
-		float s = c.scale();
-		int steps = Math.max(3, Math.min(7, Math.round(size * s / 2f)));
-		for (int k = steps; k >= 1; k--) {
-			float o = k * size / steps;
-			float a = strength * 0.22f * (1 - (float) k / (steps + 1)) * (1 - (float) k / (steps + 1));
-			border(c, x1 - o, y1 - o, x2 + o, y2 + o, radius + o, alpha(color, a));
-		}
+		if (strength <= 0.01f) return;
+		int[] b = box(c, x1, y1, x2, y2);
+		int X1 = b[0], Y1 = b[1], X2 = b[2], Y2 = b[3], w = X2 - X1, h = Y2 - Y1;
+		if (w <= 0 || h <= 0) return;
+		int R = rad(c, radius, w, h);
+		int G = Math.max(2, Math.round(size * c.scale()));
+		int col = alpha(color, Math.min(1, strength));
+		int N = R + G;
+		c.mask(Masks.GLOW, R, G, 0, X1 - G, Y1 - G, N, N, col);
+		c.mask(Masks.GLOW, R, G, 1, X2 - R, Y1 - G, N, N, col);
+		c.mask(Masks.GLOW, R, G, 2, X1 - G, Y2 - R, N, N, col);
+		c.mask(Masks.GLOW, R, G, 3, X2 - R, Y2 - R, N, N, col);
+		c.mask(Masks.EDGE_V, 0, G, 0, X1 + R, Y1 - G, w - 2 * R, G, col);
+		c.mask(Masks.EDGE_V, 0, G, 1, X1 + R, Y2, w - 2 * R, G, col);
+		c.mask(Masks.EDGE_H, 0, G, 0, X1 - G, Y1 + R, G, h - 2 * R, col);
+		c.mask(Masks.EDGE_H, 0, G, 1, X2, Y1 + R, G, h - 2 * R, col);
 	}
 
 	/** Weicher Schatten unter einer Fläche. */
 	public static void shadow(Canvas c, float x1, float y1, float x2, float y2, float radius, float size) {
-		for (int k = 4; k >= 1; k--) {
-			float o = k * size / 4f;
-			rect(c, x1 - o * 0.6f, y1 - o * 0.2f + size * 0.4f, x2 + o * 0.6f, y2 + o + size * 0.4f, radius + o, alpha(0xFF000000, 0.07f));
-		}
+		glow(c, x1, y1 + size * 0.35f, x2, y2 + size * 0.35f, radius, 0xFF000000, 0.55f, size);
 	}
 
 	/** Schalter wie im Launcher. t = 0 aus, 1 an. */
 	public static void toggle(Canvas c, float x, float y, float t, int a1, int a2) {
 		float w = 22, h = 12;
 		int off = 0xFF2A2238;
-		if (t > 0.02f) glow(c, x, y, x + w, y + h, h / 2, a1, t * 0.9f, 3);
+		if (t > 0.02f) glow(c, x, y, x + w, y + h, h / 2, a2, t * 0.8f, 3);
 		hrect(c, x, y, x + w, y + h, h / 2, mix(off, a1, t), mix(off, a2, t));
-		if (t < 0.98f) border(c, x, y, x + w, y + h, h / 2, alpha(0xFFFFFFFF, 0.08f * (1 - t)));
+		if (t < 0.98f) border(c, x, y, x + w, y + h, h / 2, alpha(0xFFFFFFFF, 0.10f * (1 - t)));
 		float k = x + 1.6f + (w - h) * t;
 		rect(c, k, y + 1.6f, k + h - 3.2f, y + h - 1.6f, (h - 3.2f) / 2, 0xFFFFFFFF, 0xFFE9E1FF);
 	}

@@ -15,10 +15,29 @@ public final class SoulTick {
 	private SoulTick() {
 	}
 
+	private static int warmedScale = -1;
+
+	/** Schrift für Menü und HUD schon vorbereiten, damit das Öffnen nicht ruckelt. */
+	private static void prewarm(Minecraft mc) {
+		int s = mc.getWindow().getGuiScale();
+		if (s == warmedScale) return;
+		warmedScale = s;
+		float[] reg = {4.6f, 5.2f, 5.4f, 5.5f, 5.6f, 6f, 6.2f, 6.4f, 6.5f, 7f};
+		float[] bold = {4.6f, 5f, 5.2f, 6f, 6.2f, 6.4f, 6.5f, 7f, 7.5f, 8f, 10f};
+		float[] title = {9f, 13f, 14f, 15f, 30f};
+		for (float f : reg) dev.soulsteal.badge.ui.GlyphAtlas.get(Math.round(f * s), 0);
+		for (float f : bold) dev.soulsteal.badge.ui.GlyphAtlas.get(Math.round(f * s), 1);
+		for (float f : title) dev.soulsteal.badge.ui.GlyphAtlas.get(Math.round(f * s), 2);
+	}
+
 	public static void tick(Minecraft mc) {
 		if (mc.player == null) {
 			hasLast = false;
 			return;
+		}
+		try {
+			prewarm(mc);
+		} catch (Throwable ignored) {
 		}
 		SoulConfig c = SoulConfig.get();
 		double x = mc.player.getX(), z = mc.player.getZ();

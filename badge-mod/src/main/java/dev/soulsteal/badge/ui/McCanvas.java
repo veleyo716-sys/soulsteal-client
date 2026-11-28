@@ -4,6 +4,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /** Canvas für Minecraft: zeichnet in echten Bildschirm-Pixeln. */
 public final class McCanvas implements Canvas {
@@ -36,6 +41,37 @@ public final class McCanvas implements Canvas {
 	public void px(int x1, int y1, int x2, int y2, int argb) {
 		if (x2 <= x1 || y2 <= y1 || (argb >>> 24) == 0) return;
 		g.fill(x1, y1, x2, y2, argb);
+	}
+
+	@Override
+	public void vgrad(int x1, int y1, int x2, int y2, int top, int bottom) {
+		if (x2 <= x1 || y2 <= y1 || ((top | bottom) >>> 24) == 0) return;
+		if (top == bottom) g.fill(x1, y1, x2, y2, top);
+		else g.fillGradient(x1, y1, x2, y2, top, bottom);
+	}
+
+	private static final Map<String, Object[]> MASKS = new HashMap<>();
+	private static int maskCounter;
+
+	@Override
+	public void mask(int kind, int r, int gl, int quad, int x, int y, int w, int h, int argb) {
+		if (w <= 0 || h <= 0 || (argb >>> 24) == 0) return;
+		String key = kind + ":" + r + ":" + gl + ":" + quad;
+		Object[] m = MASKS.get(key);
+		if (m == null) {
+			int[] sz = Masks.size(kind, r, gl);
+			float[] a = Masks.make(kind, r, gl, quad);
+			NativeImage ni = new NativeImage(sz[0], sz[1], true);
+			for (int yy = 0; yy < sz[1]; yy++)
+				for (int xx = 0; xx < sz[0]; xx++)
+					ni.setPixel(xx, yy, (Math.round(a[yy * sz[0] + xx] * 255) << 24) | 0xFFFFFF);
+			Identifier id = Identifier.fromNamespaceAndPath("soulsteal_badge", "dyn/mask_" + (maskCounter++));
+			Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "soulsteal mask " + key, ni));
+			m = new Object[]{id, sz[0], sz[1]};
+			MASKS.put(key, m);
+		}
+		int mw = (Integer) m[1], mh = (Integer) m[2];
+		g.blit(RenderPipelines.GUI_TEXTURED, (Identifier) m[0], x, y, 0f, 0f, w, h, mw, mh, mw, mh, argb);
 	}
 
 	private GlyphAtlas atlas(float size, int style) {
