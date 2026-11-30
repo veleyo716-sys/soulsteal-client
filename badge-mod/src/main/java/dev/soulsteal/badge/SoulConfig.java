@@ -28,6 +28,8 @@ public final class SoulConfig {
 	public boolean zoom = true;
 	public boolean autoSprint = false;
 	public boolean noHurtCam = false;
+	/** J-Menü vom Veleyos Customizer im Blumen-Look */
+	public boolean veleyoFlower = true;
 	/** 0 = links, 1 = rechts */
 	public int hudSide = 0;
 	/** 0 = Seele (cyan), 1 = Blut (rot), 2 = Geist (lila), 3 = Gold */

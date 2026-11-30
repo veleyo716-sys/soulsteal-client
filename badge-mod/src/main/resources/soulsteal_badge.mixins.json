@@ -13,7 +13,8 @@
     "CameraMixin",
     "LevelMixin",
     "ScreenEffectRendererMixin",
-    "GameRendererMixin"
+    "GameRendererMixin",
+    "GuiMixin"
   ],
   "injectors": {
     "defaultRequire": 0

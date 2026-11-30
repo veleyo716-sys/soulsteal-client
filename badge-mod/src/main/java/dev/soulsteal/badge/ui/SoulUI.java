@@ -65,6 +65,7 @@ public final class SoulUI {
 		add("zoom", "zoom", "PvP", "Zoom", "Halte C gedrückt und zoome wie mit einem Fernglas.", () -> k.zoom, v -> k.zoom = v);
 		add("sprint", "sprint", "PvP", "Auto-Sprint", "Du sprintest automatisch, sobald du nach vorne läufst.", () -> k.autoSprint, v -> k.autoSprint = v);
 		add("hurtcam", "hurtcam", "PvP", "Kein Kamera-Wackeln", "Der Bildschirm wackelt nicht mehr bei Schaden.", () -> k.noHurtCam, v -> k.noHurtCam = v);
+		add("veleyo", "cosmetics", "Grafik", "Customizer-Blüte", "Das J-Menü vom Veleyos Customizer im neuen Blumen-Look.", () -> k.veleyoFlower, v -> k.veleyoFlower = v);
 		add("fps", "fps", "HUD", "FPS-Anzeige", "Deine Bilder pro Sekunde immer im Blick.", () -> k.fps, v -> k.fps = v);
 		add("coords", "coords", "HUD", "Koordinaten", "Deine Position mit X, Y und Z.", () -> k.coords, v -> k.coords = v);
 		add("direction", "direction", "HUD", "Blickrichtung", "Norden, Süden, Osten oder Westen.", () -> k.direction, v -> k.direction = v);
@@ -162,32 +163,16 @@ public final class SoulUI {
 
 		// Blüte
 		float ro = Math.min(118, Math.min(w, h) * 0.36f) * (0.92f + 0.08f * o), ri = ro * 0.34f, rr = ro * 0.27f, gap = ro * 0.09f, gl = 10;
-		float Ro = ro * S, Ri = ri * S, RR = rr * S, GAP = gap * S, GL = gl * S;
-		int CX = Math.round(cx * S), CY = Math.round(cy * S);
 		String[][] petals = {{"mods", "Features"}, {"hud", "HUD"}, {"search", "Mod-Liste"}, {"cosmetics", "Cosmetics"}, {"info", "Info"}};
 		View[] to = {View.FEATURES, View.HUD, View.INSTALLED, View.CUSTOMIZER, View.INFO};
-		int hovered = Petals.hit(mx * S - CX, my * S - CY, Ri, Ro, RR, GAP);
-		String geo = Math.round(Ro) + ":" + Math.round(Ri) + ":" + Math.round(RR) + ":" + Math.round(GAP) + ":" + Math.round(GL) + ":" + S;
-		for (int i = 0; i < Petals.COUNT; i++) {
-			final int idx = i;
-			float hv = ease("petal" + i, hovered == i, 12);
-			float appear = Math.max(0, Math.min(1, (time - i * 0.05f) / 0.35f));
-			float sc = (0.85f + 0.15f * appear) * (1 + 0.045f * hv);
-			int[] bb = Petals.bounds(i, Ri, Ro, GL);
-			int dx = Math.round(CX + bb[0] * sc), dy = Math.round(CY + bb[1] * sc), dw = Math.round(bb[2] * sc), dh = Math.round(bb[3] * sc);
-			int fill = Draw.mix(g1, g2, i / 4f);
-			float ra = Ro, rI = Ri, rR = RR, gP = GAP, gL = GL, sS = S;
-			c.shape("pf" + i + ":" + geo, bb[2], bb[3], () -> Petals.make(0, idx, rI, ra, rR, gP, gL, sS), dx, dy, dw, dh, Draw.alpha(fill, (0.38f + 0.27f * hv) * appear));
-			c.shape("pf" + i + ":" + geo, bb[2], bb[3], () -> Petals.make(0, idx, rI, ra, rR, gP, gL, sS), dx, dy, dw, dh, Draw.alpha(0xFF0B0614, 0.35f * appear));
-			c.shape("po" + i + ":" + geo, bb[2], bb[3], () -> Petals.make(1, idx, rI, ra, rR, gP, gL, sS), dx, dy, dw, dh, Draw.alpha(Draw.mix(0xFFF1E6FF, g2, 0.25f + 0.2f * hv), (0.75f + 0.25f * hv) * appear));
-			// Icon + Name in der Blattmitte
-			double ang = Math.toRadians(Petals.ANGLES[i]);
-			float rm = (ri + ro) / 2f * sc + 2;
-			float px = cx + (float) Math.cos(ang) * rm, py = cy + (float) Math.sin(ang) * rm;
-			float is = 18 + 2 * hv;
+		int hovered = Petals.hit((mx - cx) * S, (my - cy) * S, 5, 234, ri * S, ro * S, rr * S, gap * S);
+		float[] hv = new float[5];
+		for (int i = 0; i < 5; i++) hv[i] = ease("petal" + i, hovered == i, 12);
+		Petals.draw(c, cx, cy, 5, 234, ro, ri, rr, gap, gl, null, null, hv, time, g1, g2, g2, (i, px, py, hov, appear) -> {
+			float is = 18 + 2 * hov;
 			c.icon(petals[i][0], px - is / 2f, py - is / 2f - 6, is, Draw.alpha(0xFFFFFFFF, appear));
-			ctext(petals[i][1], px, py + 8, 6.6f, BOLD, Draw.alpha(0xFFFFFFFF, (0.85f + 0.15f * hv) * appear));
-		}
+			ctext(petals[i][1], px, py + 8, 6.6f, BOLD, Draw.alpha(0xFFFFFFFF, (0.85f + 0.15f * hov) * appear));
+		});
 
 		// Mitte: Kopf des Spielers
 		float fr = ri * 0.78f;
@@ -205,7 +190,7 @@ public final class SoulUI {
 
 		ctext("Klick auf ein Blatt  ·  Rechts-Shift schließt das Menü", cx, h - 14, 5.5f, REG, Draw.alpha(WHITE, 0.45f));
 		hits.add(new Hit(0, 0, w, h, () -> {
-			int hv2 = Petals.hit(mx * S - CX, my * S - CY, Ri, Ro, RR, GAP);
+			int hv2 = Petals.hit((mx - cx) * S, (my - cy) * S, 5, 234, ri * S, ro * S, rr * S, gap * S);
 			if (hv2 >= 0) go(to[hv2]);
 		}));
 	}
