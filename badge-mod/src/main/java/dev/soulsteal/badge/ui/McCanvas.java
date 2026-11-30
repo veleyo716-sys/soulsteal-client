@@ -74,6 +74,33 @@ public final class McCanvas implements Canvas {
 		g.blit(RenderPipelines.GUI_TEXTURED, (Identifier) m[0], x, y, 0f, 0f, w, h, mw, mh, mw, mh, argb);
 	}
 
+	private static final Map<String, Object[]> SHAPES = new HashMap<>();
+
+	@Override
+	public void shape(String key, int w, int h, java.util.function.Supplier<float[]> gen, int x, int y, int dw, int dh, int argb) {
+		if (dw <= 0 || dh <= 0 || (argb >>> 24) == 0) return;
+		Object[] m = SHAPES.get(key);
+		if (m == null) {
+			float[] a = gen.get();
+			NativeImage ni = new NativeImage(w, h, true);
+			for (int yy = 0; yy < h; yy++)
+				for (int xx = 0; xx < w; xx++)
+					ni.setPixel(xx, yy, (Math.round(a[yy * w + xx] * 255) << 24) | 0xFFFFFF);
+			Identifier id = Identifier.fromNamespaceAndPath("soulsteal_badge", "dyn/shape_" + (maskCounter++));
+			Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "soulsteal shape " + key, ni));
+			m = new Object[]{id};
+			SHAPES.put(key, m);
+		}
+		g.blit(RenderPipelines.GUI_TEXTURED, (Identifier) m[0], x, y, 0f, 0f, dw, dh, w, h, w, h, argb);
+	}
+
+	@Override
+	public void face(float x, float y, float size) {
+		var p = Minecraft.getInstance().player;
+		if (p == null) return;
+		net.minecraft.client.gui.components.PlayerFaceExtractor.extractRenderState(g, p.getSkin(), Math.round(x * s), Math.round(y * s), Math.round(size * s));
+	}
+
 	private GlyphAtlas atlas(float size, int style) {
 		return GlyphAtlas.get(Math.round(size * s), style);
 	}

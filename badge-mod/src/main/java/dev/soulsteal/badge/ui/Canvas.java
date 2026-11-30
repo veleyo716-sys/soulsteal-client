@@ -14,6 +14,15 @@ public interface Canvas {
 	/** Vorberechnete Maske (siehe {@link Masks}), gestreckt auf w x h Bildschirm-Pixel, eingefärbt. */
 	void mask(int kind, int r, int g, int quad, int x, int y, int w, int h, int argb);
 
+	/**
+	 * Beliebige vorberechnete Form (z. B. Blüten-Blatt). key muss die Form eindeutig beschreiben.
+	 * gen liefert w*h Alpha-Werte; gezeichnet wird auf dw x dh Bildschirm-Pixel.
+	 */
+	void shape(String key, int w, int h, java.util.function.Supplier<float[]> gen, int x, int y, int dw, int dh, int argb);
+
+	/** Gesicht des Spielers (Skin) in GUI-Einheiten. */
+	void face(float x, float y, float size);
+
 	/** Text in GUI-Einheiten. style: 0 = normal, 1 = fett, 2 = Titel. size = Höhe in GUI-Einheiten. */
 	void text(String s, float x, float y, float size, int style, int argb);
 

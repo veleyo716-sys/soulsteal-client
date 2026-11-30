@@ -38,6 +38,7 @@ public class SoulScreen extends Screen {
 		ui = new SoulUI(new SoulUI.Host() {
 			public List<String[]> mods() { return mods; }
 			public String version() { return SoulBadge.version(); }
+			public String playerName() { var p = net.minecraft.client.Minecraft.getInstance().player; return p != null ? p.getName().getString() : "Spieler"; }
 			public int online() { return SoulBadge.onlineCount(); }
 			public boolean hasCustomizer() { return customizer; }
 			public void open(String url) { Util.getPlatform().openUri(url); }

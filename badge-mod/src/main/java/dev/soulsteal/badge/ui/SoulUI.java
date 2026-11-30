@@ -16,6 +16,7 @@ public final class SoulUI {
 		/** name, version, id */
 		List<String[]> mods();
 		String version();
+		String playerName();
 		int online();
 		boolean hasCustomizer();
 		void open(String url);
@@ -133,58 +134,80 @@ public final class SoulUI {
 		SoulConfig k = SoulConfig.get();
 		int g1 = k.grad1(), g2 = k.grad2();
 		float o = open();
-		float cx = w / 2f, cy = h / 2f + (1 - o) * 14;
+		float S = c.scale();
+		float cx = w / 2f, cy = h / 2f + 6;
+		Draw.rect(c, 0, 0, w, h, 0, 0x40000000, 0x80000000);
+
+		// schwebende Seelen-Partikel
+		for (int i = 0; i < 42; i++) {
+			float seed = i * 12.9898f;
+			float fx = (float) ((Math.sin(seed) * 43758.5453) % 1 + 1) % 1;
+			float speed = 0.04f + 0.05f * ((i * 7) % 10) / 10f;
+			float fy = (time * speed + (i * 0.137f)) % 1.1f - 0.05f;
+			float px = fx * w + (float) Math.sin(time * 0.8 + i) * 10, py = fy * h;
+			int col = i % 3 == 0 ? CYAN : i % 3 == 1 ? g1 : g2;
+			float a = 0.25f + 0.35f * (float) (0.5 + 0.5 * Math.sin(time * 1.5 + i));
+			float pw = 1.6f + (i % 4) * 0.5f, ph = pw * 2.2f;
+			Draw.rect(c, px, py, px + pw, py + ph, pw / 2, Draw.alpha(col, a));
+		}
+
+		// Kopfzeile wie „Atmosphere“
+		String top = "SoulSteal Client";
+		float tw0 = tw(top, 6.5f, BOLD) + 30, tx0 = cx - tw0 / 2f, ty0 = 14;
+		Draw.glow(c, tx0, ty0, tx0 + tw0, ty0 + 16, 8, g2, 0.5f, 6);
+		Draw.rect(c, tx0, ty0, tx0 + tw0, ty0 + 16, 8, 0xCC2A1844, 0xCC160C26);
+		Draw.border(c, tx0, ty0, tx0 + tw0, ty0 + 16, 8, 0x55FFFFFF);
+		c.lantern(tx0 + 6, ty0 + 2.5f, 11);
+		text(top, tx0 + 20, ty0 + 4.6f, 6.5f, BOLD, WHITE);
+
+		// Blüte
+		float ro = Math.min(118, Math.min(w, h) * 0.36f) * (0.92f + 0.08f * o), ri = ro * 0.34f, rr = ro * 0.27f, gap = ro * 0.09f, gl = 10;
+		float Ro = ro * S, Ri = ri * S, RR = rr * S, GAP = gap * S, GL = gl * S;
+		int CX = Math.round(cx * S), CY = Math.round(cy * S);
+		String[][] petals = {{"mods", "Features"}, {"hud", "HUD"}, {"search", "Mod-Liste"}, {"cosmetics", "Cosmetics"}, {"info", "Info"}};
+		View[] to = {View.FEATURES, View.HUD, View.INSTALLED, View.CUSTOMIZER, View.INFO};
+		int hovered = Petals.hit(mx * S - CX, my * S - CY, Ri, Ro, RR, GAP);
+		String geo = Math.round(Ro) + ":" + Math.round(Ri) + ":" + Math.round(RR) + ":" + Math.round(GAP) + ":" + Math.round(GL) + ":" + S;
+		for (int i = 0; i < Petals.COUNT; i++) {
+			final int idx = i;
+			float hv = ease("petal" + i, hovered == i, 12);
+			float appear = Math.max(0, Math.min(1, (time - i * 0.05f) / 0.35f));
+			float sc = (0.85f + 0.15f * appear) * (1 + 0.045f * hv);
+			int[] bb = Petals.bounds(i, Ri, Ro, GL);
+			int dx = Math.round(CX + bb[0] * sc), dy = Math.round(CY + bb[1] * sc), dw = Math.round(bb[2] * sc), dh = Math.round(bb[3] * sc);
+			int fill = Draw.mix(g1, g2, i / 4f);
+			float ra = Ro, rI = Ri, rR = RR, gP = GAP, gL = GL, sS = S;
+			c.shape("pf" + i + ":" + geo, bb[2], bb[3], () -> Petals.make(0, idx, rI, ra, rR, gP, gL, sS), dx, dy, dw, dh, Draw.alpha(fill, (0.38f + 0.27f * hv) * appear));
+			c.shape("pf" + i + ":" + geo, bb[2], bb[3], () -> Petals.make(0, idx, rI, ra, rR, gP, gL, sS), dx, dy, dw, dh, Draw.alpha(0xFF0B0614, 0.35f * appear));
+			c.shape("po" + i + ":" + geo, bb[2], bb[3], () -> Petals.make(1, idx, rI, ra, rR, gP, gL, sS), dx, dy, dw, dh, Draw.alpha(Draw.mix(0xFFF1E6FF, g2, 0.25f + 0.2f * hv), (0.75f + 0.25f * hv) * appear));
+			// Icon + Name in der Blattmitte
+			double ang = Math.toRadians(Petals.ANGLES[i]);
+			float rm = (ri + ro) / 2f * sc + 2;
+			float px = cx + (float) Math.cos(ang) * rm, py = cy + (float) Math.sin(ang) * rm;
+			float is = 18 + 2 * hv;
+			c.icon(petals[i][0], px - is / 2f, py - is / 2f - 6, is, Draw.alpha(0xFFFFFFFF, appear));
+			ctext(petals[i][1], px, py + 8, 6.6f, BOLD, Draw.alpha(0xFFFFFFFF, (0.85f + 0.15f * hv) * appear));
+		}
+
+		// Mitte: Kopf des Spielers
+		float fr = ri * 0.78f;
 		float pulse = (float) (0.5 + 0.5 * Math.sin(time * 2.2));
-		Draw.rect(c, 0, 0, w, h, 0, 0x55000000, 0x88000000);
+		Draw.glow(c, cx - fr, cy - fr, cx + fr, cy + fr, fr, g2, 0.6f + 0.3f * pulse, 9);
+		Draw.rect(c, cx - fr, cy - fr, cx + fr, cy + fr, fr, 0xF02A1844, 0xF0140A22);
+		Draw.border(c, cx - fr, cy - fr, cx + fr, cy + fr, fr, 0x88FFFFFF);
+		float fs = fr * 1.05f;
+		c.face(cx - fs / 2f, cy - fs / 2f - 1, fs);
+		String nm = host.playerName();
+		float nw = tw(nm, 5.6f, BOLD) + 14;
+		Draw.glow(c, cx - nw / 2f, cy + fr - 4, cx + nw / 2f, cy + fr + 8, 6, g2, 0.6f, 5);
+		Draw.hrect(c, cx - nw / 2f, cy + fr - 4, cx + nw / 2f, cy + fr + 8, 6, g1, g2);
+		ctext(nm, cx, cy + fr - 1.2f, 5.6f, BOLD, 0xFFFFFFFF);
 
-		// Laterne
-		float ls = 34;
-		Draw.glow(c, cx - 10, cy - 92 + 8, cx + 10, cy - 92 + ls - 6, 10, CYAN, 0.55f + 0.35f * pulse, 14);
-		c.lantern(cx - ls / 2f, cy - 94, ls);
-
-		// SOULSTEAL in Verlaufsfarben, Buchstabe für Buchstabe
-		String word = "SOULSTEAL";
-		float size = 30, spacing = 3.2f;
-		float total = 0;
-		for (int i = 0; i < word.length(); i++) total += tw(String.valueOf(word.charAt(i)), size, TITLE) + (i < word.length() - 1 ? spacing : 0);
-		float x = cx - total / 2f, y = cy - 52;
-		for (int i = 0; i < word.length(); i++) {
-			String ch = String.valueOf(word.charAt(i));
-			float t = (float) i / (word.length() - 1);
-			int col = t < 0.5f ? Draw.mix(RED, VIOLET, t * 2) : Draw.mix(VIOLET, CYAN, (t - 0.5f) * 2);
-			text(ch, x, y, size, TITLE, col);
-			x += tw(ch, size, TITLE) + spacing;
-		}
-		String tag = "STEAL THEIR SOULS.  NOT YOUR FPS.";
-		ctext(tag, cx, cy - 14, 6, REG, Draw.alpha(MUTED, 0.9f));
-
-		// Großer Knopf wie „PLAY“
-		float bw = 190, bh = 34, bx = cx - bw / 2f, by = cy + 4;
-		float hv = ease("modmenu", in(mx, my, bx, by, bw, bh), 12);
-		Draw.glow(c, bx, by, bx + bw, by + bh, 12, Draw.mix(g1, g2, 0.5f), 0.7f + 0.5f * hv, 10);
-		Draw.hrect(c, bx, by - hv, bx + bw, by + bh - hv, 12, g1, g2);
-		float lw = 16 + tw("MOD MENU", 10, BOLD), lx = cx - lw / 2f;
-		c.icon("mods", lx, by + bh / 2f - 6 - hv, 12, 0xFFFFFFFF);
-		text("MOD MENU", lx + 18, by + bh / 2f - 6 - hv, 10, BOLD, 0xFFFFFFFF);
-		hits.add(new Hit(bx, by, bx + bw, by + bh, () -> go(View.FEATURES)));
-
-		// Runde Knöpfe darunter
-		String[][] btn = {{"mods", "Features"}, {"hud", "HUD"}, {"cosmetics", "Cosmetics"}, {"info", "Info"}};
-		View[] to = {View.FEATURES, View.HUD, View.CUSTOMIZER, View.INFO};
-		float s = 34, gap = 14, row = btn.length * s + (btn.length - 1) * gap, ix = cx - row / 2f, iy = by + bh + 16;
-		for (int i = 0; i < btn.length; i++) {
-			float bx2 = ix + i * (s + gap);
-			float t = ease("ib" + i, in(mx, my, bx2, iy, s, s + 12), 12);
-			float lift = t * 2;
-			if (t > 0.02f) Draw.glow(c, bx2, iy - lift, bx2 + s, iy + s - lift, 11, g2, t * 0.8f, 7);
-			Draw.rect(c, bx2, iy - lift, bx2 + s, iy + s - lift, 11, Draw.mix(0xD81A1028, 0xF02A1844, t), Draw.mix(0xD80E0818, 0xF0160C26, t));
-			Draw.border(c, bx2, iy - lift, bx2 + s, iy + s - lift, 11, Draw.mix(LINE_HI, Draw.alpha(g2, 0.9f), t));
-			c.icon(btn[i][0], bx2 + s / 2f - 7, iy + s / 2f - 7 - lift, 14, Draw.mix(0xFFD9CFF0, 0xFFFFFFFF, t));
-			ctext(btn[i][1], bx2 + s / 2f, iy + s + 5, 6, BOLD, Draw.mix(MUTED, WHITE, t));
-			View v = to[i];
-			hits.add(new Hit(bx2, iy, bx2 + s, iy + s + 12, () -> go(v)));
-		}
-		ctext("Rechts-Shift öffnet und schließt das Menü", cx, h - 14, 5.5f, REG, Draw.alpha(WHITE, 0.4f));
+		ctext("Klick auf ein Blatt  ·  Rechts-Shift schließt das Menü", cx, h - 14, 5.5f, REG, Draw.alpha(WHITE, 0.45f));
+		hits.add(new Hit(0, 0, w, h, () -> {
+			int hv2 = Petals.hit(mx * S - CX, my * S - CY, Ri, Ro, RR, GAP);
+			if (hv2 >= 0) go(to[hv2]);
+		}));
 	}
 
 	// ============================================================ Hauptfenster
