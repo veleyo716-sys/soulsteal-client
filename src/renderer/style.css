@@ -639,3 +639,37 @@ body { background: radial-gradient(ellipse at 50% 120%, #1a0620 0%, transparent 
 html[lang="en"] .pcard.active .picon::before { content: "ACTIVE"; }
 .bmod { transition: transform .25s var(--ease), border-color .25s, box-shadow .25s; }
 .bmod:hover { transform: translateY(-3px); border-color: var(--line-hi); box-shadow: 0 16px 40px rgba(0,0,0,.45), 0 0 24px rgba(176,38,255,.15); }
+
+/* 1.6.2 – schöne Scrollleisten überall */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: linear-gradient(var(--red), var(--violet)); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(var(--violet), var(--cyan)); border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+.pp-add .cb-list { max-height: none; overflow: visible; }
+
+/* Seitenleiste zum Hinzufügen */
+.drawer-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(5,2,10,.35); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; top: 46px; right: 14px; bottom: 14px; width: min(540px, 48vw); z-index: 81; display: flex; flex-direction: column;
+  border-radius: 22px; background: linear-gradient(160deg, rgba(30,15,48,.97), rgba(10,6,18,.98)); border: 1px solid rgba(176,38,255,.35);
+  box-shadow: -24px 0 70px rgba(0,0,0,.55), 0 0 44px rgba(176,38,255,.22); backdrop-filter: blur(20px);
+  transform: translateX(calc(100% + 40px)); transition: transform .38s cubic-bezier(.2,.8,.2,1); }
+.drawer.open { transform: none; }
+.drawer::before { content: ""; position: absolute; left: 22px; right: 22px; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--red), var(--violet), var(--cyan)); box-shadow: 0 0 14px var(--violet); }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 10px; }
+.drawer-head h3 { font-size: 19px; font-weight: 900; }
+.drawer-count { font-size: 12px; }
+.drawer-x { width: 34px; height: 34px; border-radius: 50%; font-size: 14px; color: var(--muted); border: 1px solid var(--line); background: rgba(255,255,255,.04); transition: .2s; }
+.drawer-x:hover { color: #fff; border-color: var(--red); background: rgba(255,31,75,.25); transform: rotate(90deg); }
+.drawer-body { flex: 1; overflow-y: auto; padding: 4px 16px 18px; scroll-behavior: smooth; }
+.drawer .cb-top { margin-bottom: 10px; }
+.drawer .cb-list { grid-template-columns: 1fr; }
+.drawer .cb-target { display: none; }
+.drawer .browse-more { padding: 14px 0 4px; }
+.browse-more.done::after { content: "Alles geladen ✓"; color: var(--muted); font-size: 12px; }
+.drawer-up { position: absolute; right: 22px; bottom: 20px; width: 40px; height: 40px; border-radius: 50%; font-size: 18px; font-weight: 900; color: #fff;
+  background: linear-gradient(140deg, var(--red), var(--violet)); box-shadow: 0 0 22px rgba(176,38,255,.6); opacity: 0; transform: translateY(12px) scale(.8);
+  pointer-events: none; transition: .25s; }
+.drawer-up.show { opacity: 1; transform: none; pointer-events: auto; }
+.drawer-up:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(64,224,255,.7); }

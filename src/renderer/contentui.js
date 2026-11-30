@@ -56,7 +56,13 @@
       q('.cb-q').placeholder = `${CT[st.type]} auf ${SRC[st.source]} suchen…`;
       root.querySelectorAll('.src').forEach(b => b.classList.toggle('active', b.dataset.src === st.source));
     }
+    let loading = false, hasMore = false;
     async function load(reset) {
+      if (loading && !reset) return;
+      loading = true;
+      try { await loadInner(reset); } finally { loading = false; }
+    }
+    async function loadInner(reset) {
       const list = q('.cb-list');
       if (reset) { st.offset = 0; list.innerHTML = '<p class="muted">Lädt…</p>'; }
       const [r, ids] = await Promise.all([soul.contentSearch(st.type, st.query, st.offset, pid(), st.source), soul.contentInstalled(st.type, pid())]);
@@ -66,7 +72,16 @@
       if (!r.hits.length && reset) list.innerHTML = '<p class="muted">Nichts gefunden.</p>';
       r.hits.forEach(m => list.appendChild(card(m, st.type)));
       st.offset += r.hits.length;
-      q('.cb-more').classList.toggle('hidden', st.offset >= r.total);
+      hasMore = st.offset < r.total;
+      q('.cb-more').classList.toggle('hidden', !hasMore);
+      q('.browse-more').classList.toggle('done', !hasMore && st.offset > 0);
+      if (opts.onCount) opts.onCount(st.offset, r.total);
+    }
+    // Sobald das Listen-Ende sichtbar wird: automatisch die nächsten Mods laden
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => {
+        if (es.some(e => e.isIntersecting) && hasMore && !loading) load(false);
+      }, { rootMargin: '300px' }).observe(q('.browse-more'));
     }
     function card(m, type) {
       const el = document.createElement('div');
@@ -220,16 +235,51 @@
     main.querySelector('.pp-open').onclick = () => soul.profileOpen(pp.id, folder);
     main.querySelector('.pp-filter').oninput = render;
     const addBtn = main.querySelector('.pp-add-btn');
-    if (addBtn) addBtn.onclick = () => {
-      const box = main.querySelector('.pp-add');
-      const open = box.classList.toggle('hidden') === false;
-      addBtn.textContent = open ? '✕ Schließen' : addBtn.dataset.label;
-      if (open && !box.dataset.ready) {
-        box.dataset.ready = '1';
-        createBrowser(box, { types: [type], pid: pp.id, onChange: render }).refresh();
-      }
-    };
+    if (addBtn) addBtn.onclick = () => openDrawer(type, render);
     if (addBtn) addBtn.dataset.label = addBtn.textContent;
+  }
+
+  // ---------- Seitenleiste zum Hinzufügen (gleitet von rechts herein) ----------
+  const DRAWER_TITLE = { mod: 'Mods hinzufügen', resourcepack: 'Texturepacks hinzufügen', shader: 'Shader hinzufügen' };
+  function drawerEls() {
+    let d = document.getElementById('soul-drawer');
+    if (d) return d;
+    const bd = document.createElement('div');
+    bd.className = 'drawer-backdrop';
+    bd.id = 'soul-drawer-bd';
+    d = document.createElement('aside');
+    d.className = 'drawer';
+    d.id = 'soul-drawer';
+    d.innerHTML = `<div class="drawer-head"><div><h3 class="drawer-title"></h3><span class="drawer-count muted"></span></div>
+      <button class="drawer-x" title="Schließen (Esc)">✕</button></div>
+      <div class="drawer-body"></div>
+      <button class="drawer-up" title="Nach oben">↑</button>`;
+    document.body.append(bd, d);
+    const close = () => { d.classList.remove('open'); bd.classList.remove('open'); };
+    bd.onclick = close;
+    d.querySelector('.drawer-x').onclick = close;
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && d.classList.contains('open')) close(); });
+    const body = d.querySelector('.drawer-body'), up = d.querySelector('.drawer-up');
+    body.addEventListener('scroll', () => up.classList.toggle('show', body.scrollTop > 400));
+    up.onclick = () => body.scrollTo({ top: 0, behavior: 'smooth' });
+    return d;
+  }
+  function openDrawer(type, render) {
+    const d = drawerEls(), bd = document.getElementById('soul-drawer-bd');
+    const body = d.querySelector('.drawer-body');
+    const key = pp.id + ':' + type;
+    d.querySelector('.drawer-title').textContent = DRAWER_TITLE[type] || 'Hinzufügen';
+    if (d.dataset.key !== key) {
+      d.dataset.key = key;
+      d.querySelector('.drawer-count').textContent = '';
+      createBrowser(body, {
+        types: [type], pid: pp.id, onChange: render,
+        onCount: (n, total) => { d.querySelector('.drawer-count').textContent = `${n} von ${total.toLocaleString('de-DE')} geladen`; }
+      }).refresh();
+      body.scrollTop = 0;
+    }
+    requestAnimationFrame(() => { d.classList.add('open'); bd.classList.add('open'); });
+    setTimeout(() => d.querySelector('.cb-q')?.focus(), 250);
   }
 
   async function showSec(sec) {
