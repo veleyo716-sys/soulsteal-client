@@ -114,4 +114,19 @@ class SkinManager {
   }
 }
 
+// ---------- SoulSteal-Capes (eigener Server, für alle SoulSteal-Spieler sichtbar) ----------
+const SOUL_API = 'https://soulsteal-souls.veleyo716.workers.dev';
+SkinManager.prototype.soulCapeWear = async function (dataUrl) {
+  const headers = { Authorization: 'Bearer ' + await this.token() };
+  if (!dataUrl) {
+    const r = await fetch(SOUL_API + '/cape', { method: 'DELETE', headers });
+    if (!r.ok) throw new Error('Cape konnte nicht entfernt werden (' + r.status + ')');
+    return true;
+  }
+  const buf = Buffer.from(String(dataUrl).replace(/^data:image\/png;base64,/, ''), 'base64');
+  const r = await fetch(SOUL_API + '/cape', { method: 'POST', headers: { ...headers, 'Content-Type': 'image/png' }, body: buf });
+  if (!r.ok) throw new Error(r.status === 400 ? 'Bild ist zu groß' : 'Cape konnte nicht hochgeladen werden (' + r.status + ')');
+  return true;
+};
+
 module.exports = { SkinManager };

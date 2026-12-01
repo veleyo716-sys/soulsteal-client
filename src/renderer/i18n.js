@@ -13,6 +13,12 @@
     'Alle Fabric-Mods von Modrinth, passend zu deinem Profil. Ein Klick installiert die Mod inkl. Abhängigkeiten. CurseForge kommt später.':
       'All Fabric mods from Modrinth that fit your profile. One click installs the mod including its dependencies. CurseForge is coming later.',
     'Einstellungen': 'Settings', 'Sprache': 'Language',
+    '📷 Cape aus Foto': '📷 Cape from photo', '✦ SoulSteal Capes': '✦ SoulSteal Capes', 'Meine Capes': 'My Capes', '★ Favoriten': '★ Favorites',
+    'Neues Cape': 'New cape', 'Aus einem Foto': 'From a photo', 'Eigenes Cape': 'Custom cape', 'Cape aus Foto': 'Cape from photo',
+    'Foto auswählen': 'Choose photo', 'Anderes Foto': 'Other photo', 'Speichern': 'Save', 'Speichern & tragen': 'Save & wear', 'VORSCHAU': 'PREVIEW',
+    'Eigene SoulSteal-Capes – jeder mit dem SoulSteal Client sieht sie im Spiel. Klick zum Tragen, ★ zum Merken.': 'SoulSteal capes – everyone using SoulSteal Client sees them in game. Click to wear, ★ to save.',
+    'Deine eigenen Capes aus Fotos. Sichtbar für alle SoulSteal-Spieler.': 'Your own capes made from photos. Visible to all SoulSteal players.',
+    'Deine gemerkten Capes.': 'Your favorite capes.',
     'Such dir die Farben vom Launcher aus – wirkt sofort.': 'Pick the launcher colors – applies instantly.', 'Eigene Farben': 'Custom colors', 'Zurücksetzen': 'Reset', 'Doppelklick: Ordner öffnen': 'Double-click: open folder',
     'Arbeitsspeicher (RAM)': 'Memory (RAM)', 'Mehr ist nicht immer besser – 4–6 GB sind ideal.': 'More is not always better – 4–6 GB is ideal.',
     'Launcher beim Spielen verstecken': 'Hide launcher while playing',

@@ -98,6 +98,7 @@ public final class SoulBadge implements ClientModInitializer {
 				UUID me = mc != null && mc.player != null ? mc.player.getUUID() : null;
 				JsonObject live = me != null ? postJson(api + "/ping", "{\"uuid\":\"" + me + "\"}") : getJson(api + "/users");
 				if (live != null) addAll(next, live.get("users"));
+				SoulCapes.refresh(api);
 			}
 			users = Set.copyOf(next);
 		} catch (Throwable ignored) {

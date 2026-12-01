@@ -3,6 +3,12 @@
   "minLauncherVersion": "1.0.0",
   "news": [
     {
+      "title": "Neu: SoulSteal-Capes!",
+      "text": "Unter Capes gibt es jetzt 16 eigene SoulSteal-Capes, Favoriten und „Cape aus Foto“: Foto auswählen, Ausschnitt verschieben, fertig. Alle SoulSteal-Spieler sehen dein Cape im Spiel.",
+      "date": "2026-12-01",
+      "tag": "NEU"
+    },
+    {
       "title": "SoulSteal 1.6.3: Themes!",
       "text": "Unter Einstellungen → Themes kannst du jetzt die Farben vom Launcher aussuchen – 10 Themes oder deine eigenen. Doppelklick auf eine Mod öffnet ihren Ordner, die Mod-Suche sucht live und alles läuft noch smoother.",
       "date": "2026-12-01",
@@ -233,12 +239,12 @@
   "globalMods": [
     {
       "name": "SoulSteal Badge",
-      "file": "soulsteal-badge-1.5.0.jar",
+      "file": "soulsteal-badge-1.6.0.jar",
       "versions": [
         "26.2",
         "26.3"
       ],
-      "url": "https://github.com/veleyo716-sys/soulsteal-client/releases/download/badge/soulsteal-badge-1.5.0.jar"
+      "url": "https://github.com/veleyo716-sys/soulsteal-client/releases/download/badge/soulsteal-badge-1.6.0.jar"
     }
   ]
 }

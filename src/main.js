@@ -263,6 +263,33 @@ ipcMain.handle('skins:import', wrap(async () => skins.importCurrent()));
 ipcMain.handle('skins:apply', wrap(async (_e, id) => skins.apply(id)));
 ipcMain.handle('skins:update', wrap(async (_e, id, patch) => skins.update(id, patch)));
 ipcMain.handle('skins:remove', wrap(async (_e, id) => skins.remove(id)));
+// SoulSteal-Capes: eigene Capes (aus Fotos) liegen in %APPDATA%\.soulsteal\capes
+const MYCAPES = path.join(DATA, 'capes');
+function myCapes() { try { return JSON.parse(fs.readFileSync(path.join(MYCAPES, 'index.json'), 'utf8')); } catch { return []; } }
+function saveMyCapes(list) { fs.mkdirSync(MYCAPES, { recursive: true }); fs.writeFileSync(path.join(MYCAPES, 'index.json'), JSON.stringify(list, null, 2)); }
+ipcMain.handle('scapes:state', () => ({ active: settings.soulCape || null }));
+ipcMain.handle('scapes:mine', () => myCapes().map(c => {
+  let data = ''; try { data = 'data:image/png;base64,' + fs.readFileSync(path.join(MYCAPES, c.file)).toString('base64'); } catch {}
+  return { ...c, data };
+}).filter(c => c.data));
+ipcMain.handle('scapes:save', (_e, name, dataUrl) => {
+  const id = 'my-' + Date.now().toString(36);
+  fs.mkdirSync(MYCAPES, { recursive: true });
+  fs.writeFileSync(path.join(MYCAPES, id + '.png'), Buffer.from(String(dataUrl).replace(/^data:image\/png;base64,/, ''), 'base64'));
+  const list = myCapes(); list.unshift({ id, name: String(name || 'Mein Cape').slice(0, 24), file: id + '.png', created: Date.now() }); saveMyCapes(list);
+  return { ok: true, id };
+});
+ipcMain.handle('scapes:delete', (_e, id) => {
+  const list = myCapes(); const c = list.find(x => x.id === id);
+  if (c) { try { fs.unlinkSync(path.join(MYCAPES, c.file)); } catch {} saveMyCapes(list.filter(x => x.id !== id)); }
+  if (settings.soulCape === 'my:' + id) { settings.soulCape = null; saveSettings(); skins.soulCapeWear(null).catch(() => {}); }
+  return true;
+});
+ipcMain.handle('scapes:wear', wrap(async (_e, key, dataUrl) => {
+  await skins.soulCapeWear(key ? dataUrl : null);
+  settings.soulCape = key || null; saveSettings();
+  return true;
+}));
 ipcMain.handle('capes:list', wrap(async () => skins.capes()));
 ipcMain.handle('capes:set', wrap(async (_e, id) => skins.setCape(id)));
 

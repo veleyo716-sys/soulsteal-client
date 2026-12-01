@@ -780,3 +780,72 @@ input:not([type=range]):not([type=checkbox]):not([type=color]):focus { outline: 
 .th-custom .btn-ghost { margin-left: auto; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* =====================  Capes 2.0  ===================== */
+.cape-tabs { display: flex; gap: 6px; padding: 5px; border-radius: 16px; background: rgba(255,255,255,.03); border: 1px solid var(--line); width: max-content; margin-bottom: 12px; flex: none; }
+.cape-tabs button { padding: 9px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; color: var(--muted); transition: color .25s, background .35s var(--ease), box-shadow .35s var(--ease), transform .3s var(--spring); }
+.cape-tabs button:hover { color: var(--text); background: rgba(255,255,255,.05); }
+.cape-tabs button:active { transform: scale(.95); }
+.cape-tabs button.on { color: #fff; background: var(--grad); box-shadow: 0 0 22px rgba(var(--c2),.45); }
+.cape-hint { margin-bottom: 14px; flex: none; }
+.cape-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.ccard { position: relative; overflow: hidden; isolation: isolate; animation: rowIn .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 30ms);
+  transition: transform .4s var(--spring), border-color .3s, box-shadow .4s var(--ease) !important; }
+.ccard::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(circle at 50% 30%, rgba(var(--c2),.28), transparent 65%); }
+.ccard:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 16px 36px -14px rgba(var(--c2),.7); }
+.ccard:hover::before { opacity: 1; }
+.ccard.active { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan), 0 0 30px rgba(var(--c3),.35); }
+.ccard.active small { color: var(--cyan); font-weight: 700; }
+.ccard.busy { pointer-events: none; opacity: .6; }
+.cape-3d { perspective: 400px; display: inline-block; }
+.cape-3d canvas { transition: transform .6s var(--spring), filter .3s; transform-origin: 50% 0; box-shadow: 0 10px 22px -8px rgba(0,0,0,.8); }
+.ccard:hover .cape-3d canvas { transform: rotateX(14deg) rotateY(-12deg) scale(1.06); filter: drop-shadow(0 0 12px rgba(var(--c3),.35)); }
+.cfav, .cdel { position: absolute; top: 8px; width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center; font-size: 14px;
+  background: rgba(0,0,0,.35); border: 1px solid var(--line); color: var(--muted); opacity: 0; transition: opacity .25s, transform .3s var(--spring), color .2s, background .2s; z-index: 2; }
+.cfav { right: 8px; } .cdel { left: 8px; font-size: 11px; }
+.ccard:hover .cfav, .ccard:hover .cdel, .cfav.on { opacity: 1; }
+.cfav.on { color: #ffd250; border-color: rgba(255,210,80,.5); text-shadow: 0 0 10px rgba(255,210,80,.8); }
+.cfav:hover, .cdel:hover { transform: scale(1.15); }
+.cdel:hover { background: var(--red); color: #fff; }
+.cfav.pop { animation: tick .45s var(--spring); }
+.ccreate { border-style: dashed !important; }
+.ccreate .nocape.plus { font-size: 34px; color: var(--cyan); background: rgba(var(--c3),.06); border-color: rgba(var(--c3),.4); }
+.ccreate:hover .nocape.plus { animation: float 1.6s ease-in-out infinite; }
+
+/* Foto-Editor */
+.cedit-wrap { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(4,2,8,.6); backdrop-filter: blur(10px);
+  opacity: 0; pointer-events: none; transition: opacity .35s var(--ease); }
+.cedit-wrap.open { opacity: 1; pointer-events: auto; }
+.cedit { width: min(760px, 92vw); border-radius: 24px; background: linear-gradient(160deg, rgba(30,14,44,.96), rgba(12,6,20,.97)); border: 1px solid var(--line);
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,.9), 0 0 60px -20px rgba(var(--c2),.6); transform: translateY(20px) scale(.96); transition: transform .5s var(--spring); }
+.cedit-wrap.open .cedit { transform: none; }
+.cedit-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px 0; }
+.cedit-head b { font-size: 20px; font-weight: 900; }
+.cedit-x { width: 34px; height: 34px; border-radius: 12px; color: var(--muted); transition: .2s; }
+.cedit-x:hover { background: var(--red); color: #fff; }
+.cedit-body { display: flex; gap: 22px; padding: 18px 22px 22px; }
+.cedit-left { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.cedit-stage { position: relative; height: 380px; border-radius: 18px; overflow: hidden; background:
+  repeating-conic-gradient(rgba(255,255,255,.04) 0 25%, transparent 0 50%) 0 0 / 20px 20px, rgba(0,0,0,.35); cursor: grab; touch-action: none; }
+.cedit-stage.drag { cursor: grabbing; }
+.cedit-stage img { position: absolute; left: 50%; top: 50%; max-width: none; user-select: none; pointer-events: none; display: none; }
+.cedit-stage.has img { display: block; }
+.cedit-frame { position: absolute; left: 50%; top: 50%; width: 200px; height: 320px; transform: translate(-50%, -50%); border-radius: 6px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(4,2,8,.62), 0 0 0 2px var(--cyan), 0 0 26px rgba(var(--c3),.6); }
+.cedit-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; text-align: center; transition: background .2s; }
+.cedit-empty:hover { background: rgba(var(--c2),.08); }
+.cedit-empty span { font-size: 40px; } .cedit-empty small { color: var(--muted); font-size: 12px; }
+.cedit-stage.has .cedit-empty { display: none; }
+.cedit-tools { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.cedit-tools input[type=range] { flex: 1; accent-color: var(--violet); }
+.cedit-pix { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.cedit-right { width: 190px; display: flex; flex-direction: column; gap: 10px; }
+.cedit-right small { letter-spacing: 2px; font-size: 10px; font-weight: 800; }
+.cedit-prev { display: grid; place-items: center; padding: 14px; border-radius: 18px; background: rgba(255,255,255,.03); border: 1px solid var(--line); perspective: 500px; }
+.cedit-prev canvas { width: 110px; height: 176px; image-rendering: pixelated; border-radius: 4px; transform: rotateY(-16deg) rotateX(8deg); box-shadow: 0 14px 30px -10px #000, 0 0 30px -6px rgba(var(--c3),.5);
+  animation: capeSway 4s ease-in-out infinite; transform-origin: 50% 0; }
+@keyframes capeSway { 50% { transform: rotateY(14deg) rotateX(12deg); } }
+.cedit-name { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(0,0,0,.3); font-size: 13px; }
+.cedit-right .btn-ghost, .cedit-right .btn-grad { width: 100%; }
+.cedit-wear { margin-top: auto; padding: 12px !important; }

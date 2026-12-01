@@ -357,37 +357,7 @@ function drawCape(canvas, url) {
   img.src = url;
 }
 
-async function loadCapes() {
-  $('#cape-list').innerHTML = '<p class="muted">Lädt…</p>';
-  const r = await soul.capesList();
-  if (!r.ok) { $('#cape-list').innerHTML = `<p class="muted">Fehler: ${esc(r.error)}</p>`; return; }
-  const capes = r.data;
-  const noneActive = !capes.some(c => c.active);
-  $('#cape-list').innerHTML = '';
-  const add = (cape) => {
-    const el = document.createElement('div');
-    el.className = 'ccard' + ((cape ? cape.active : noneActive) ? ' active' : '');
-    el.innerHTML = cape
-      ? `<canvas width="100" height="160"></canvas><b>${esc(cape.name)}</b><small>${cape.active ? 'Aktiv' : 'Klicken zum Tragen'}</small>`
-      : `<div class="nocape">✕</div><b>Kein Cape</b><small>${noneActive ? 'Aktiv' : 'Cape ausziehen'}</small>`;
-    if (cape) drawCape(el.querySelector('canvas'), cape.url);
-    el.onclick = async () => {
-      const res = await soul.capesSet(cape ? cape.id : null);
-      if (res.ok) { toast(cape ? `${cape.name}-Cape angelegt` : 'Cape abgelegt'); loadCapes(); } else toast(res.error, true);
-    };
-    $('#cape-list').appendChild(el);
-  };
-  add(null);
-  capes.forEach(add);
-  if (!capes.length) {
-    const n = document.createElement('div');
-    n.className = 'empty-note';
-    n.style.gridColumn = '1 / -1';
-    n.textContent = 'Dein Konto hat noch keine offiziellen Capes. Die gibt es von Mojang, z. B. bei Minecraft-Events oder über Codes.';
-    $('#cape-list').appendChild(n);
-  }
-}
-document.querySelector('[data-view="capes"]').addEventListener('click', loadCapes);
+// loadCapes() steckt jetzt in capes.js
 
 // ---------- Spielen ----------
 const logs = [];

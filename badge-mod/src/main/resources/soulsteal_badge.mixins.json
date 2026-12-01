@@ -14,7 +14,8 @@
     "LevelMixin",
     "ScreenEffectRendererMixin",
     "GameRendererMixin",
-    "GuiMixin"
+    "GuiMixin",
+    "PlayerInfoMixin"
   ],
   "injectors": {
     "defaultRequire": 0
