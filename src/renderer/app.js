@@ -448,3 +448,36 @@ soul.on('update', u => {
   const st = await soul.authStatus();
   st.loggedIn ? showApp(st) : showLogin(st.error);
 })();
+
+// ---------- Themes ----------
+(function themesUI() {
+  const grid = document.getElementById('theme-grid');
+  if (!grid || !window.SoulTheme) return;
+  const T = window.SoulTheme;
+  function paint() {
+    const cur = T.get();
+    grid.innerHTML = Object.entries(T.THEMES).map(([id, t]) => `
+      <button class="theme-tile ${cur.id === id ? 'on' : ''}" data-id="${id}" style="--t1:${t.c[0]};--t2:${t.c[1]};--t3:${t.c[2]}">
+        <span class="tt-swatch"><i></i><i></i><i></i></span><b>${t.name}</b>
+      </button>`).join('') + `
+      <button class="theme-tile custom ${cur.id === 'custom' ? 'on' : ''}" data-id="custom" style="--t1:${T.colors(cur)[0]};--t2:${T.colors(cur)[1]};--t3:${T.colors(cur)[2]}">
+        <span class="tt-swatch"><i></i><i></i><i></i></span><b>Custom</b>
+      </button>`;
+    const cs = T.colors(cur);
+    document.querySelectorAll('#th-custom input').forEach(inp => { inp.value = cs[+inp.dataset.i]; inp.parentElement.style.background = inp.value; });
+    grid.querySelectorAll('.theme-tile').forEach(b => b.onclick = () => {
+      const id = b.dataset.id;
+      T.set(id === 'custom' ? { id: 'custom', c: T.colors(T.get()) } : { id });
+      paint();
+    });
+  }
+  document.querySelectorAll('#th-custom input').forEach(inp => inp.oninput = () => {
+    const c = [...document.querySelectorAll('#th-custom input')].map(i => i.value);
+    inp.parentElement.style.background = inp.value;
+    T.set({ id: 'custom', c });
+    grid.querySelectorAll('.theme-tile').forEach(b => b.classList.toggle('on', b.dataset.id === 'custom'));
+    const cb = grid.querySelector('.custom'); cb.style.setProperty('--t1', c[0]); cb.style.setProperty('--t2', c[1]); cb.style.setProperty('--t3', c[2]);
+  });
+  document.getElementById('th-reset').onclick = () => { T.set({ id: 'soul' }); paint(); };
+  paint();
+})();

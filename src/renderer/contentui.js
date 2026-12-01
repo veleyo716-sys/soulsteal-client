@@ -64,13 +64,16 @@
     }
     async function loadInner(reset) {
       const list = q('.cb-list');
-      if (reset) { st.offset = 0; list.innerHTML = '<p class="muted">Lädt…</p>'; }
+      const ticket = st.ticket = (st.ticket || 0) + 1;
+      if (reset) { st.offset = 0; list.classList.add('searching'); if (!list.children.length || list.querySelector('.muted')) list.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; }
       const [r, ids] = await Promise.all([soul.contentSearch(st.type, st.query, st.offset, pid(), st.source), soul.contentInstalled(st.type, pid())]);
+      if (ticket !== st.ticket) return;
+      list.classList.remove('searching');
       st.installed = new Set(ids);
       if (reset) list.innerHTML = '';
       if (!r.ok) { list.innerHTML = `<p class="muted">Fehler: ${esc(r.error)}</p>`; return; }
       if (!r.hits.length && reset) list.innerHTML = '<p class="muted">Nichts gefunden.</p>';
-      r.hits.forEach(m => list.appendChild(card(m, st.type)));
+      r.hits.forEach((m, i) => { const c = card(m, st.type); c.style.setProperty('--i', Math.min(i, 12)); list.appendChild(c); });
       st.offset += r.hits.length;
       hasMore = st.offset < r.total;
       q('.cb-more').classList.toggle('hidden', !hasMore);
@@ -132,7 +135,8 @@
 
     root.querySelectorAll('.cb-tab').forEach(b => b.onclick = () => { st.type = b.dataset.t; paintTabs(); load(true); });
     q('.cb-go').onclick = () => { st.query = q('.cb-q').value.trim(); load(true); };
-    q('.cb-q').onkeydown = e => { if (e.key === 'Enter') q('.cb-go').click(); };
+    q('.cb-q').onkeydown = e => { if (e.key === 'Enter') { clearTimeout(st.qt); q('.cb-go').click(); } };
+    q('.cb-q').oninput = () => { clearTimeout(st.qt); st.qt = setTimeout(() => { const v = q('.cb-q').value.trim(); if (v !== st.query) { st.query = v; load(true); } }, 280); };
     q('.cb-more').onclick = () => load(false);
     if (sel) sel.onchange = () => load(true);
     root.querySelectorAll('.src').forEach(b => b.onclick = () => {
@@ -412,6 +416,8 @@
     list.querySelectorAll('.frow').forEach(row => {
       const n = row.dataset.n;
       const t = row.querySelector('.ftoggle');
+      row.title = 'Doppelklick: Ordner öffnen';
+      row.ondblclick = e => { if (e.target.closest('input,button')) return; row.classList.remove('pop'); void row.offsetWidth; row.classList.add('pop'); soul.contentReveal(type, n, pp.id); };
       if (t) t.onchange = async () => { await soul.contentToggle(type, n, t.checked, pp.id); render(); };
       row.querySelector('.btn-x').onclick = async e => {
         const b = e.currentTarget;

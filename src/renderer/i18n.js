@@ -13,6 +13,7 @@
     'Alle Fabric-Mods von Modrinth, passend zu deinem Profil. Ein Klick installiert die Mod inkl. Abhängigkeiten. CurseForge kommt später.':
       'All Fabric mods from Modrinth that fit your profile. One click installs the mod including its dependencies. CurseForge is coming later.',
     'Einstellungen': 'Settings', 'Sprache': 'Language',
+    'Such dir die Farben vom Launcher aus – wirkt sofort.': 'Pick the launcher colors – applies instantly.', 'Eigene Farben': 'Custom colors', 'Zurücksetzen': 'Reset', 'Doppelklick: Ordner öffnen': 'Double-click: open folder',
     'Arbeitsspeicher (RAM)': 'Memory (RAM)', 'Mehr ist nicht immer besser – 4–6 GB sind ideal.': 'More is not always better – 4–6 GB is ideal.',
     'Launcher beim Spielen verstecken': 'Hide launcher while playing',
     'Extra JVM-Argumente': 'Extra JVM arguments', 'Nur wenn du weißt, was du tust.': 'Only if you know what you are doing.',

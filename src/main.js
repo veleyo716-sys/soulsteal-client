@@ -232,6 +232,11 @@ ipcMain.handle('content:install', async (_e, type, id, title, pid) => {
 });
 ipcMain.handle('content:list', (_e, type, pid) => content.listFolder(type, instDir(pid)));
 ipcMain.handle('content:toggle', (_e, type, name, on, pid) => { content.toggleFile(type, instDir(pid), name, on); return true; });
+ipcMain.handle('content:reveal', (_e, type, name, pid) => {
+  const p = content.revealPath(type, instDir(pid), name);
+  if (fs.existsSync(p) && fs.statSync(p).isFile()) { shell.showItemInFolder(p); return true; }
+  return shell.openPath(p);
+});
 ipcMain.handle('content:remove', (_e, type, name, pid) => { content.removeFile(type, instDir(pid), name); return true; });
 ipcMain.handle('profile:info', async (_e, pid) => {
   const st = (settings.stats || {})[pid] || {};

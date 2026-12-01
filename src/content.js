@@ -242,4 +242,9 @@ function logs(gameDir) {
   } catch { return ''; }
 }
 
-module.exports = { search, installFile, installedIds, listFolder, toggleFile, removeFile, installModpack, dirSize, worlds, screenshots, logs };
+function revealPath(type, gameDir, name) {
+  const dir = path.join(gameDir, TYPES[type].folder);
+  return inside(dir, name) || dir;
+}
+
+module.exports = { revealPath, search, installFile, installedIds, listFolder, toggleFile, removeFile, installModpack, dirSize, worlds, screenshots, logs };

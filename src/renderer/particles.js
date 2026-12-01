@@ -2,7 +2,19 @@
 (() => {
   const c = document.getElementById('souls');
   const ctx = c.getContext('2d');
-  const colors = ['255,31,75', '176,38,255', '64,224,255'];
+  let colors = window.soulColors || ['255,31,75', '176,38,255', '64,224,255'];
+  // Vorgerenderte Glüh-Sprites: viel schneller als pro Partikel ein Verlauf pro Frame
+  let sprites = [];
+  function buildSprites() {
+    sprites = colors.map(col => {
+      const S = 64, cv = document.createElement('canvas'); cv.width = cv.height = S;
+      const g = cv.getContext('2d'), gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+      gr.addColorStop(0, `rgba(${col},1)`); gr.addColorStop(0.35, `rgba(${col},.45)`); gr.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = gr; g.fillRect(0, 0, S, S); return cv;
+    });
+  }
+  buildSprites();
+  addEventListener('soul-theme', () => { colors = window.soulColors || colors; buildSprites(); });
   let w, h, souls = [];
   const mouse = { x: -9999, y: -9999 };
 
@@ -18,7 +30,7 @@
       r: (Math.random() * 2.2 + 0.6) * devicePixelRatio,
       vy: (Math.random() * 0.6 + 0.25) * devicePixelRatio,
       phase: Math.random() * Math.PI * 2,
-      col: colors[(Math.random() * colors.length) | 0],
+      ci: (Math.random() * 3) | 0,
       life: Math.random() * 0.5 + 0.5
     };
   }
@@ -37,12 +49,11 @@
       if (d < 180 * devicePixelRatio) { s.x += dx / d * 0.9; s.y += dy / d * 0.9; }
       if (s.y < -20) Object.assign(s, spawn(false));
       const a = Math.min(1, s.y / h + 0.15) * s.life;
-      const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 6);
-      g.addColorStop(0, `rgba(${s.col},${a})`);
-      g.addColorStop(1, `rgba(${s.col},0)`);
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 6, 0, Math.PI * 2); ctx.fill();
+      const R = s.r * 6;
+      ctx.globalAlpha = Math.max(0, a);
+      ctx.drawImage(sprites[s.ci % sprites.length], s.x - R, s.y - R, R * 2, R * 2);
     }
+    ctx.globalAlpha = 1;
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
