@@ -4,8 +4,8 @@
 //   GET  /users                 -> {"users":[...]}
 //   GET  /capes                 -> {"capes":{uuid: version}}   (SoulSteal-Capes aller Spieler)
 //   GET  /cape/<uuid>.png       -> Cape-Bild
-//   POST /cape   (Bearer = Minecraft-Token, Body = PNG) -> eigenes Cape setzen
-//   DELETE /cape (Bearer = Minecraft-Token)             -> eigenes Cape entfernen
+//   POST /cape   (Mojang-Join-Prüfung, Body = PNG) -> eigenes Cape setzen
+//   DELETE /cape (Mojang-Join-Prüfung)             -> eigenes Cape entfernen
 const TTL = 30 * 60 * 1000;      // so lange gilt ein Spieler als SoulSteal-Spieler nach dem letzten Ping
 const REFRESH = 10 * 60 * 1000;  // erst neu speichern, wenn weniger als 10 Min übrig sind (spart Schreibzugriffe)
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -19,15 +19,30 @@ async function capes(env, fresh) {
   capesAt = Date.now();
   return capesMem;
 }
-// Wer ist das? Fragt Mojang mit dem Minecraft-Token – so kann niemand das Cape von jemand anderem ändern.
+// Wer ist das? Wie bei echten Minecraft-Servern: Der Launcher meldet sich bei Mojang mit einer Zufalls-ID an,
+// der Server fragt Mojang "hat sich <Name> mit dieser ID angemeldet?". Das Token geht nie an diesen Server.
+const UA = { 'User-Agent': 'SoulSteal-Souls/1.0 (+https://veleyo716-sys.github.io/soulsteal-client)' };
+const dash = id => `${id.slice(0, 8)}-${id.slice(8, 12)}-${id.slice(12, 16)}-${id.slice(16, 20)}-${id.slice(20)}`;
 async function whoami(req) {
+  const name = req.headers.get('X-Soul-Name') || '', sid = req.headers.get('X-Soul-Server') || '';
+  if (/^[A-Za-z0-9_]{1,16}$/.test(name) && /^[0-9a-f]{16,64}$/.test(sid)) {
+    const r = await fetch(`https://sessionserver.mojang.com/session/minecraft/hasJoined?username=${name}&serverId=${sid}`, { headers: UA });
+    console.log('hasJoined', r.status);
+    if (r.status === 200) {
+      const id = String((await r.json()).id || '').toLowerCase();
+      if (/^[0-9a-f]{32}$/.test(id)) return dash(id);
+    }
+  }
   const auth = req.headers.get('Authorization') || '';
-  if (!auth.startsWith('Bearer ')) return null;
-  const r = await fetch('https://api.minecraftservices.com/minecraft/profile', { headers: { Authorization: auth } });
-  if (!r.ok) return null;
-  const id = String((await r.json()).id || '').toLowerCase();
-  if (!/^[0-9a-f]{32}$/.test(id)) return null;
-  return `${id.slice(0, 8)}-${id.slice(8, 12)}-${id.slice(12, 16)}-${id.slice(16, 20)}-${id.slice(20)}`;
+  if (auth.startsWith('Bearer ') && auth.length > 30) {
+    const r = await fetch('https://api.minecraftservices.com/minecraft/profile', { headers: { ...UA, Authorization: auth } });
+    console.log('profile', r.status);
+    if (r.ok) {
+      const id = String((await r.json()).id || '').toLowerCase();
+      if (/^[0-9a-f]{32}$/.test(id)) return dash(id);
+    }
+  }
+  return null;
 }
 
 let mem = null, memAt = 0;
@@ -43,7 +58,7 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, 
 export default {
   async fetch(req, env) {
     const { pathname } = new URL(req.url);
-    if (req.method === 'OPTIONS') return new Response(null, { headers: { ...HEADERS, 'Access-Control-Allow-Methods': 'GET, POST, DELETE', 'Access-Control-Allow-Headers': 'Content-Type, Authorization' } });
+    if (req.method === 'OPTIONS') return new Response(null, { headers: { ...HEADERS, 'Access-Control-Allow-Methods': 'GET, POST, DELETE', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Soul-Name, X-Soul-Server' } });
 
     if (pathname === '/ping' && req.method === 'POST') {
       let uuid = '';
@@ -61,6 +76,11 @@ export default {
     }
     if (pathname === '/users') return json({ users: online(await load(env)) });
     if (pathname === '/capes') return json({ capes: await capes(env) });
+    if (pathname === '/diag') {
+      const a = await fetch('https://sessionserver.mojang.com/session/minecraft/hasJoined?username=Notch&serverId=0000000000000000', { headers: UA }).then(r => r.status).catch(e => 'err ' + e.message);
+      const b = await fetch('https://api.minecraftservices.com/minecraft/profile', { headers: UA }).then(r => r.status).catch(e => 'err ' + e.message);
+      return json({ hasJoined: a, profile: b });
+    }
     const m = pathname.match(/^\/cape\/([0-9a-f-]{36})\.png$/);
     if (m && req.method === 'GET') {
       const img = await env.SOULS.get('cape:' + m[1], 'arrayBuffer');

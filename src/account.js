@@ -116,8 +116,22 @@ class SkinManager {
 
 // ---------- SoulSteal-Capes (eigener Server, für alle SoulSteal-Spieler sichtbar) ----------
 const SOUL_API = 'https://soulsteal-souls.veleyo716.workers.dev';
+// Wie beim Betreten eines Servers: bei Mojang mit einer Zufalls-ID "joinen", damit unser Server dich erkennt.
+SkinManager.prototype.soulJoin = async function () {
+  try {
+    const p = await this.profile();
+    const serverId = crypto.randomBytes(20).toString('hex');
+    const r = await fetch('https://sessionserver.mojang.com/session/minecraft/join', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accessToken: await this.token(), selectedProfile: p.id, serverId })
+    });
+    if (r.status !== 204 && !r.ok) return {};
+    return { 'X-Soul-Name': p.name, 'X-Soul-Server': serverId };
+  } catch { return {}; }
+};
 SkinManager.prototype.soulCapeWear = async function (dataUrl) {
-  const headers = { Authorization: 'Bearer ' + await this.token() };
+  const j = await this.soulJoin();
+  const headers = Object.keys(j).length ? j : { Authorization: 'Bearer ' + await this.token() };
   if (!dataUrl) {
     const r = await fetch(SOUL_API + '/cape', { method: 'DELETE', headers });
     if (!r.ok) throw new Error('Cape konnte nicht entfernt werden (' + r.status + ')');
