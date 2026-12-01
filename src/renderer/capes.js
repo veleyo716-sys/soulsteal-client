@@ -114,19 +114,28 @@
     put(0, 0, fw, fh, 22, 0, 24, 22);                      // Elytra
     return t;
   }
+  // Foto-Capes in hoher Qualität (8×), aber unter dem Server-Limit bleiben
+  function bestTexture(front, pixel) {
+    if (pixel) return textureFrom(front, 1).toDataURL('image/png');
+    for (const S of [16, 12, 10, 8, 6, 4]) {
+      const url = textureFrom(front, S).toDataURL('image/png');
+      if (url.length * 0.75 < 390 * 1024) return url;
+    }
+    return textureFrom(front, 3).toDataURL('image/png');
+  }
   function frontOf(design) {
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     design.draw(c.getContext('2d'), rng([...design.id].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) >>> 0));
     return c;
   }
   function drawFront(canvas, src) {
-    const g = canvas.getContext('2d'); g.imageSmoothingEnabled = false;
+    const g = canvas.getContext('2d'); g.imageSmoothingEnabled = src.width > 40; g.imageSmoothingQuality = 'high';
     g.clearRect(0, 0, canvas.width, canvas.height);
     g.drawImage(src, 0, 0, canvas.width, canvas.height);
   }
   function drawFromTexture(canvas, url) {
     const img = new Image();
-    img.onload = () => { const g = canvas.getContext('2d'); const k = img.width / 64; g.imageSmoothingEnabled = false;
+    img.onload = () => { const g = canvas.getContext('2d'); const k = img.width / 64; g.imageSmoothingEnabled = k > 4; g.imageSmoothingQuality = 'high';
       g.drawImage(img, k, k, 10 * k, 16 * k, 0, 0, canvas.width, canvas.height); };
     img.src = url;
   }
@@ -212,7 +221,7 @@
     el.className = 'ccard' + (on ? ' active' : '');
     el.innerHTML = `<button class="cfav ${F.has(x.key) ? 'on' : ''}" title="Favorit">★</button>
       ${x.kind === 'my' ? '<button class="cdel" title="Löschen">✕</button>' : ''}
-      <div class="cape-3d"><canvas width="100" height="160"></canvas></div>
+      <div class="cape-3d"><canvas width="160" height="256"></canvas></div>
       <b>${escH(x.name)}</b><small>${on ? 'Aktiv' : x.kind === 'mc' ? 'Minecraft' : x.kind === 'my' ? 'Eigenes Cape' : 'SoulSteal'}</small>`;
     const cv = el.querySelector('canvas');
     if (x.kind === 'ss') { const paintIt = () => drawFront(cv, frontOf(x.design)); paintIt(); if (!lantern.complete) lantern.addEventListener('load', paintIt, { once: true }); }
@@ -326,7 +335,7 @@
       const ix = (fx - (cx - m._img.width * sc / 2)) / sc, iy = (fy - (cy - m._img.height * sc / 2)) / sc;
       const iw = fr.width / sc, ih = fr.height / sc;
       const lo = pix.checked;
-      const c = document.createElement('canvas'); c.width = lo ? 10 : 40; c.height = lo ? 16 : 64;
+      const c = document.createElement('canvas'); c.width = lo ? 10 : 160; c.height = lo ? 16 : 256;
       const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
       g.fillStyle = '#111'; g.fillRect(0, 0, c.width, c.height);
       g.drawImage(m._img, ix, iy, iw, ih, 0, 0, c.width, c.height);
@@ -343,7 +352,7 @@
     async function save(andWear) {
       if (!m._img) { file.click(); return; }
       const name = m.querySelector('.cedit-name').value.trim() || 'Mein Cape';
-      const tex = textureFrom(front(), pix.checked ? 1 : 4).toDataURL('image/png');
+      const tex = bestTexture(front(), pix.checked);
       const r = await soul.scapeSave(name, tex);
       if (!r?.ok) { note('Speichern fehlgeschlagen', true); return; }
       close(); st.tab = 'mine'; localStorage.setItem('soulsteal.capeTab', 'mine');
