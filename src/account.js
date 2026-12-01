@@ -116,29 +116,42 @@ class SkinManager {
 
 // ---------- SoulSteal-Capes (eigener Server, für alle SoulSteal-Spieler sichtbar) ----------
 const SOUL_API = 'https://soulsteal-souls.veleyo716.workers.dev';
-// Wie beim Betreten eines Servers: bei Mojang mit einer Zufalls-ID "joinen", damit unser Server dich erkennt.
-SkinManager.prototype.soulJoin = async function () {
-  try {
-    const p = await this.profile();
-    const serverId = crypto.randomBytes(20).toString('hex');
-    const r = await fetch('https://sessionserver.mojang.com/session/minecraft/join', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ accessToken: await this.token(), selectedProfile: p.id, serverId })
-    });
-    if (r.status !== 204 && !r.ok) return {};
-    return { 'X-Soul-Name': p.name, 'X-Soul-Server': serverId };
-  } catch { return {}; }
+// Mojang-Spielerzertifikat (wie für signierten Chat): beweist unserem Server, dass du wirklich du bist –
+// ohne dass dein Login-Token den PC verlässt (nur an Mojang).
+SkinManager.prototype.soulCert = async function () {
+  if (this._cert && this._cert.expires - Date.now() > 10 * 60 * 1000) return this._cert;
+  const tok = await this.token();
+  const r = await fetch('https://api.minecraftservices.com/player/certificates', { method: 'POST', headers: { Authorization: 'Bearer ' + tok } });
+  if (!r.ok) throw new Error('Zertifikat von Mojang fehlt (' + r.status + ')');
+  const c = await r.json();
+  const der = pem => Buffer.from(String(pem).replace(/-----[^-]+-----/g, '').replace(/\s+/g, ''), 'base64');
+  const iso = String(c.expiresAt).replace(/(\.\d{3})\d+/, '$1');
+  const p = await this.profile();
+  const id = String(p.id).toLowerCase().replace(/-/g, '');
+  this._cert = {
+    uuid: `${id.slice(0, 8)}-${id.slice(8, 12)}-${id.slice(12, 16)}-${id.slice(16, 20)}-${id.slice(20)}`,
+    priv: crypto.createPrivateKey({ key: der(c.keyPair.privateKey), format: 'der', type: 'pkcs8' }),
+    pub: der(c.keyPair.publicKey).toString('base64'),
+    keySig: c.publicKeySignatureV2,
+    expires: Date.parse(iso)
+  };
+  return this._cert;
+};
+SkinManager.prototype.soulProof = async function (method, body) {
+  const c = await this.soulCert();
+  const ts = Date.now();
+  const hash = crypto.createHash('sha256').update(body || Buffer.alloc(0)).digest('hex');
+  const sig = crypto.sign('sha256', Buffer.from(`soulsteal-cape|${c.uuid}|${ts}|${method}|${hash}`), c.priv).toString('base64');
+  return { 'X-Soul-Uuid': c.uuid, 'X-Soul-Key': c.pub, 'X-Soul-KeySig': c.keySig, 'X-Soul-Expires': String(c.expires), 'X-Soul-Ts': String(ts), 'X-Soul-Sig': sig };
 };
 SkinManager.prototype.soulCapeWear = async function (dataUrl) {
-  const j = await this.soulJoin();
-  const headers = Object.keys(j).length ? j : { Authorization: 'Bearer ' + await this.token() };
   if (!dataUrl) {
-    const r = await fetch(SOUL_API + '/cape', { method: 'DELETE', headers });
+    const r = await fetch(SOUL_API + '/cape', { method: 'DELETE', headers: await this.soulProof('DELETE', null) });
     if (!r.ok) throw new Error('Cape konnte nicht entfernt werden (' + r.status + ')');
     return true;
   }
   const buf = Buffer.from(String(dataUrl).replace(/^data:image\/png;base64,/, ''), 'base64');
-  const r = await fetch(SOUL_API + '/cape', { method: 'POST', headers: { ...headers, 'Content-Type': 'image/png' }, body: buf });
+  const r = await fetch(SOUL_API + '/cape', { method: 'POST', headers: { ...await this.soulProof('POST', buf), 'Content-Type': 'image/png' }, body: buf });
   if (!r.ok) throw new Error(r.status === 400 ? 'Bild ist zu groß' : 'Cape konnte nicht hochgeladen werden (' + r.status + ')');
   return true;
 };
