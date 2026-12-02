@@ -52,13 +52,45 @@ class AuthManager {
   }
 
   // ---------- Login-Fenster ----------
+  authorizeUrl(prompt) {
+    return `${MS_AUTHORIZE}?client_id=${encodeURIComponent(this.clientId)}`
+      + `&response_type=code&redirect_uri=${encodeURIComponent(this.redirectUri)}`
+      + `&scope=${encodeURIComponent(SCOPE)}` + (prompt ? `&prompt=${prompt}` : '');
+  }
+
+  // Unsichtbar neu anmelden: nutzt die gespeicherte Microsoft-Sitzung aus dem Login-Fenster
+  // ("Angemeldet bleiben"). Klappt das, merkt der Spieler nichts.
+  silentCode() {
+    return new Promise((resolve, reject) => {
+      const win = new BrowserWindow({ show: false, width: 500, height: 680, webPreferences: { partition: 'persist:soulsteal-login' } });
+      let done = false;
+      const finish = (fn, v) => { if (done) return; done = true; clearTimeout(t); try { win.destroy(); } catch {} fn(v); };
+      const t = setTimeout(() => finish(reject, new Error('Silent-Login: Zeitüberschreitung')), 25000);
+      const check = target => {
+        if (done || !String(target).startsWith(this.redirectUri)) return;
+        const u = new URL(target);
+        const code = u.searchParams.get('code');
+        code ? finish(resolve, code) : finish(reject, new Error('Silent-Login: ' + (u.searchParams.get('error') || 'kein Code')));
+      };
+      win.webContents.on('will-redirect', (_e, x) => check(x));
+      win.webContents.on('will-navigate', (_e, x) => check(x));
+      win.webContents.on('did-navigate', (_e, x) => check(x));
+      win.webContents.on('did-fail-load', (_e, _c, _d, url) => check(url));
+      win.loadURL(this.authorizeUrl('none')).catch(() => {});
+    });
+  }
+
+  async silentLogin() {
+    const code = await this.silentCode();
+    const ms = await this.msToken({ grant_type: 'authorization_code', code });
+    return this.finish(ms);
+  }
+
   openLoginWindow(parent) {
     if (!this.clientId || this.clientId.startsWith('DEINE-')) {
       return Promise.reject(new Error('Microsoft-Login ist noch nicht eingerichtet. Der Client braucht zuerst eine eigene App-ID von Microsoft (README Schritt 2).'));
     }
-    const url = `${MS_AUTHORIZE}?client_id=${encodeURIComponent(this.clientId)}`
-      + `&response_type=code&redirect_uri=${encodeURIComponent(this.redirectUri)}`
-      + `&scope=${encodeURIComponent(SCOPE)}&prompt=select_account`;
+    const url = this.authorizeUrl('select_account');
 
     return new Promise((resolve, reject) => {
       const win = new BrowserWindow({
@@ -92,6 +124,13 @@ class AuthManager {
 
   // Beim Start: Login still erneuern
   async refresh() {
+    // Nur eine Erneuerung gleichzeitig (Start, Skins, Capes fragen sonst parallel)
+    if (this._refreshing) return this._refreshing;
+    this._refreshing = this.refreshLoop().finally(() => { this._refreshing = null; });
+    return this._refreshing;
+  }
+
+  async refreshLoop() {
     // Bis zu 3 Versuche, falls das Internet beim Start noch nicht da ist
     for (let i = 0; ; i++) {
       try { return await this.refreshOnce(); }
@@ -108,7 +147,14 @@ class AuthManager {
     if (this.account.mcExpires && Date.now() < this.account.mcExpires - 5 * 60 * 1000) {
       return this.account;
     }
-    const ms = await this.msToken({ grant_type: 'refresh_token', refresh_token: this.account.msRefreshToken });
+    let ms;
+    try {
+      ms = await this.msToken({ grant_type: 'refresh_token', refresh_token: this.account.msRefreshToken });
+    } catch (e) {
+      if (!e.fatal) throw e;
+      // Microsoft lehnt das gespeicherte Token ab (passiert z. B. alle ~24 h) → still neu anmelden statt rauswerfen
+      try { return await this.silentLogin(); } catch (e2) { e.message += ' | ' + e2.message; throw e; }
+    }
     return this.finish(ms);
   }
 

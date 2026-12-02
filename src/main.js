@@ -117,7 +117,7 @@ ipcMain.handle('auth:status', async () => {
   } catch (e) {
     logAuth(e);
     // Nur bei echtem Ablauf neu anmelden – bei Netzwerk-Problemen eingeloggt bleiben
-    if (e.fatal) return { loggedIn: false, error: 'Sitzung abgelaufen – bitte neu anmelden.' };
+    if (e.fatal) return { loggedIn: false, error: 'Microsoft möchte, dass du dich kurz neu anmeldest. Tipp: Bei „Angemeldet bleiben?“ auf „Ja“ klicken – dann passiert das nicht mehr.' };
   }
   return { loggedIn: true, profile: auth.publicProfile(), owner: isOwner(), staff: isStaff() };
 });

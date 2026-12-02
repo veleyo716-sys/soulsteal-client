@@ -13,6 +13,7 @@
     'Alle Fabric-Mods von Modrinth, passend zu deinem Profil. Ein Klick installiert die Mod inkl. Abhängigkeiten. CurseForge kommt später.':
       'All Fabric mods from Modrinth that fit your profile. One click installs the mod including its dependencies. CurseForge is coming later.',
     'Einstellungen': 'Settings', 'Sprache': 'Language',
+    'Microsoft möchte, dass du dich kurz neu anmeldest. Tipp: Bei „Angemeldet bleiben?“ auf „Ja“ klicken – dann passiert das nicht mehr.': 'Microsoft wants you to sign in again quickly. Tip: choose “Yes” at “Stay signed in?” – then this won\'t happen again.',
     '📷 Cape aus Foto': '📷 Cape from photo', '✦ SoulSteal Capes': '✦ SoulSteal Capes', 'Meine Capes': 'My Capes', '★ Favoriten': '★ Favorites',
     'Neues Cape': 'New cape', 'Aus einem Foto': 'From a photo', 'Eigenes Cape': 'Custom cape', 'Cape aus Foto': 'Cape from photo',
     'Foto auswählen': 'Choose photo', 'Anderes Foto': 'Other photo', 'Speichern': 'Save', 'Speichern & tragen': 'Save & wear', 'VORSCHAU': 'PREVIEW',
