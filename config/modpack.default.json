@@ -3,6 +3,12 @@
   "minLauncherVersion": "1.0.0",
   "news": [
     {
+      "title": "CurseForge ist da!",
+      "text": "Beim Mods-Suchen kannst du jetzt oben zwischen Modrinth und CurseForge wechseln – Mods, Modpacks, Resource Packs und Shader von beiden Seiten.",
+      "date": "2026-12-03",
+      "tag": "NEU"
+    },
+    {
       "title": "Neu: SoulSteal-Capes!",
       "text": "Unter Capes gibt es jetzt 16 eigene SoulSteal-Capes, Favoriten und „Cape aus Foto“: Foto auswählen, Ausschnitt verschieben, fertig. Alle SoulSteal-Spieler sehen dein Cape im Spiel.",
       "date": "2026-12-01",
